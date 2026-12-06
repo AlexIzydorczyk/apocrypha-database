@@ -239,7 +239,6 @@ GEM
       actionpack (>= 5.0)
       railties (>= 5.0)
     rexml (3.2.5)
-    rollbar (3.3.0)
     rubyzip (2.3.2)
     sassc (2.4.0)
       ffi (~> 1.9)
@@ -313,7 +312,6 @@ DEPENDENCIES
   rack-mini-profiler
   rails (~> 7.0.8)
   redis (~> 4.0)
-  rollbar
   sassc-rails
   selenium-webdriver
   sprockets-rails

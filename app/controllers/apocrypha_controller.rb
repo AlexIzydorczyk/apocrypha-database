@@ -42,7 +42,7 @@ class ApocryphaController < ApplicationController
     build_language_references_for params[:language_reference][:id] if params[:language_reference].present?
 
     if params[:parent_type].present? && params[:parent_id].present? && @apocryphon.content_id.blank?
-      parent = params[:parent_type].constantize.find(params[:parent_id])
+      parent = content_parent(params[:parent_type], params[:parent_id])
       c = parent.contents.create
       @apocryphon.content_id = c.id
     end

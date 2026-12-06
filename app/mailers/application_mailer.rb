@@ -1,4 +1,4 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: "Bodo Studio <contact@apocrypharius.com>"
+  default from: "Apocrypharius <contact@apocrypharius.com>"
   layout "mailer"
 end
