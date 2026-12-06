@@ -3,7 +3,7 @@ class ChangeLogsController < ApplicationController
   before_action :allow_for_admin
 
   def index
-    @change_logs = ChangeLog.all
+    @change_logs = ChangeLog.all.includes(:user)
   end
 
   def show
