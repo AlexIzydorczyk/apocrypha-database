@@ -10,7 +10,7 @@ class Person < ApplicationRecord
 	has_many :manuscripts, through: :person_references
 	belongs_to :writing_system, optional: true
 
-	after_initialize :set_default_writing_system
+	after_initialize :set_default_writing_system, if: :new_record? # default for new records only; loading a record must not overwrite it
 	after_update :update_modern_sources
 
 	def update_modern_sources

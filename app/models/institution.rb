@@ -9,7 +9,7 @@ class Institution < ApplicationRecord
   has_many :modern_sources, dependent: :nullify
   belongs_to :writing_system, optional: true
 
-  after_initialize :set_default_writing_system
+  after_initialize :set_default_writing_system, if: :new_record? # default for new records only; loading a record must not overwrite it
 
   after_update :update_modern_sources
 
@@ -28,7 +28,7 @@ class Institution < ApplicationRecord
 
   def display_name
     s = ""
-    title = self.writing_system.present? && self.writing_system != WritingSystem.find_by(name: "Latin") ? self.name_transliteration : self.name
+    title = self.writing_system_id.present? && self.writing_system_id != WritingSystem.latin_id ? self.name_transliteration : self.name
     s += title if title.present?
     s += " " if title.present? && self.name_alt.present?
     s += "[" + self.name_alt + "]" unless self.name_alt.blank?
