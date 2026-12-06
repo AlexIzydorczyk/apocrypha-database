@@ -166,7 +166,9 @@ CONCAT_WS('. ',
     nullif(trim(genesis_location.country), '')
   )), ''),
   nullif(trim(CASE WHEN booklets.id is null THEN manuscripts.origin_notes ELSE booklets.origin_notes END), '')
-) AS genesis_full_description
+) AS genesis_full_description,
+-- appended after the 96 columns the rows are ordered by, so it doesn't change the order
+apocrypha.apocryphon_no AS apocryphon_apocryphon_no
     
 FROM manuscripts
                                                    
@@ -321,6 +323,7 @@ ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 
       apocryphal: ["content_apocryphal", :html],
     },
     apocryphon: {
+      apocryphon_no: ["apocryphon_apocryphon_no", :html],
       main_english_title: ["apocryphon_main_english_title", :raw],
       other_english_titles: ["apocryphon_other_english_titles", :raw],
       main_latin_title: ["apocryphon_main_latin_title", :raw],
@@ -382,10 +385,10 @@ ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 
       region: ["genesis_location_region", :html],
       region_alt: ["genesis_location_region_alt", :html],
       region_concat: ["genesis_location_region_concat", :raw],
-      country: ["genesis_location_diocese", :html],
-      diocese: ["genesis_location_diocese_alt", :html],
-      diocese_alt: ["genesis_location_diocese_concat", :html],
-      diocese_concat: ["genesis_location_country", :raw],
+      country: ["genesis_location_country", :html],
+      diocese: ["genesis_location_diocese", :html],
+      diocese_alt: ["genesis_location_diocese_alt", :html],
+      diocese_concat: ["genesis_location_diocese_concat", :raw],
       origin_notes: ["genesis_origin_notes", :raw],
       ownerships: ["ownerships", :raw],
       full_description: ["genesis_full_description", :raw],
