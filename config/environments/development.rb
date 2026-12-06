@@ -44,16 +44,8 @@ Rails.application.configure do
   config.action_mailer.perform_caching = false
   config.action_mailer.perform_deliveries = true
 
-  config.action_mailer.delivery_method = :smtp
-  config.action_mailer.smtp_settings = {
-    address:              'smtp.gmail.com',
-    port:                 587,
-    domain:               'apocrypharius.com',
-    user_name:            'contact@apocrypharius.com',
-    password:             Rails.application.credentials.smtp_app_password,
-    authentication:       'plain',
-    enable_starttls_auto: true,
-  }
+  # Emails are written to tmp/mails instead of being sent.
+  config.action_mailer.delivery_method = :file
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log

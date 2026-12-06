@@ -34,7 +34,6 @@ class PeopleController < ApplicationController
     elsif params[:modern_source_id].present?
       PersonReference.create(record: ModernSource.find(params[:modern_source_id]), person: @person, reference_type: params[:reference_type])
     elsif params[:manuscript_id].present?
-      puts 'inside manuscript refrence creation'.red
       manuscript = Manuscript.find(params[:manuscript_id])
     elsif params[:booklist_id].present?
       b = Booklist.find(params[:booklist_id])

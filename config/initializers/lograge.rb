@@ -30,8 +30,7 @@ Rails.application.configure do
         params = event.payload[:params].reject { |k| ['controller', 'action'].freeze.include?(k) }
         {time: event.time, params: params }
     rescue
-      puts "UNRECOGNIZED ERROR:"
-      puts event.inspect
+      Rails.logger.warn("lograge: could not read request params: #{event.inspect[0, 300]}")
     end
   end
   config.lograge.formatter = ColorKeyValue.new
