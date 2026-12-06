@@ -69,16 +69,9 @@ Rails.application.configure do
   config.action_mailer.perform_caching = false
   config.action_mailer.perform_deliveries = true
 
-  config.action_mailer.delivery_method = :smtp
-  config.action_mailer.smtp_settings = {
-    address:              'smtp.gmail.com',
-    port:                 587,
-    domain:               'apocrypharius.com',
-    user_name:            'contact@apocrypharius.com',
-    password:             Rails.application.credentials.smtp_app_password,
-    authentication:       'plain',
-    enable_starttls_auto: true,
-  }
+  # Sent through the Gmail API over HTTPS as contact@apocrypharius.com: DigitalOcean blocks
+  # outgoing SMTP, so smtp.gmail.com can't be reached (config/initializers/gmail_api_delivery.rb).
+  config.action_mailer.delivery_method = :gmail_api
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.

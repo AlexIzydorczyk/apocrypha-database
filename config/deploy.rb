@@ -50,6 +50,8 @@ set :keep_releases, 5
 # set :ssh_options, verify_host_key: :secure
 
 append :linked_files, "config/master.key"
+# Google service account key used to send email (Gmail API); placed on the server by hand.
+append :linked_files, "config/google-service-account.json"
 
 namespace :deploy do
   namespace :check do
