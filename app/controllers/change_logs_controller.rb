@@ -3,7 +3,14 @@ class ChangeLogsController < ApplicationController
   before_action :allow_for_admin
 
   def index
-    @change_logs = ChangeLog.all.includes(:user)
+    # Grid rows from plain columns, escaped exactly like the previous ERB rows; rendering
+    # ~19,500 rows through ERB took about a second.
+    emails = User.pluck(:id, :email).to_h
+    escape = ->(value) { ERB::Util.html_escape(value.to_s).to_str }
+    @grid_rows = ChangeLog.pluck(:id, :user_id, :controller_name, :action_name, :record_id, :additional_info, :created_at).map do |id, user_id, controller_name, action_name, record_id, additional_info, created_at|
+      { id: id, user_id: escape.(emails.fetch(user_id)), controller_name: escape.(controller_name), action_name: escape.(action_name),
+        record_id: escape.(record_id), additional_info: escape.(additional_info), date: escape.(created_at) }
+    end
   end
 
   def show
