@@ -26,8 +26,10 @@ class UserGridStatesController < ApplicationController
 
 	def get
 		ugs_params = params[:id].present? ? {id: params[:id]} : {record_type: params[:record_type], user: current_user}
-		ugs = UserGridState.where(ugs_params)
-		render json: {state: ugs.first.state, filters: ugs.first.filters, title: ugs.first.state_name }
+		ugs = UserGridState.where(ugs_params).first
+		return head(:not_found) unless ugs
+
+		render json: {state: ugs.state, filters: ugs.filters, title: ugs.state_name }
 	end
 
 	def sort

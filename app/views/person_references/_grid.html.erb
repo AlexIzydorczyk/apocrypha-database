@@ -9,7 +9,7 @@
         { headerName: "Record", field: "record_id"},
         { headerName: "Person", field: "person_id"},
         { headerName: "Actions", field: "links", editable: false, cellRenderer: function(links) {
-      return "<a href='" + links.value.show + "' class='btn btn-outline-primary btn-sm me-1'>display</a><a href='" + links.value.edit + "?old_path=" + window.location.pathname + "' class='btn btn-outline-secondary btn-sm'>edit</a>"
+      return "<a href='" + links.value.show + "' class='btn btn-outline-primary btn-sm me-1'>display</a>"
     } }
   ];
 
@@ -17,7 +17,7 @@
     <% person_references.each do |person_reference| %>
       { id:<%= person_reference.id %>,
         record_id: "<%= person_reference.record_id %>",person_id: "<%= person_reference.person_id %>",
-        links: { show: "<%= person_reference_path(person_reference) %>", edit: "<%= edit_person_reference_path(person_reference) %>" }
+        links: { show: "<%= person_reference_path(person_reference) %>" }
       },
     <% end %>
   ];
