@@ -13,14 +13,22 @@
     } }
   ];
 
-  const rowData = [
-    <% source_urls.each do |source_url| %>
-      { id:<%= source_url.id %>,
-        modern_source_id: "<%= source_url.modern_source_id %>",url: "<%= source_url.url %>",
-        links: { show: "<%= source_url_path(source_url) %>", edit: "<%= edit_source_url_path(source_url) %>" }
-      },
-    <% end %>
-  ];
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = source_urls.map do |source_url|
+      {
+        id: grid_literal((source_url.id)),
+        modern_source_id: grid_text((source_url.modern_source_id)),
+        url: grid_text((source_url.url)),
+        links: {
+          show: grid_text((source_url_path(source_url))),
+          edit: grid_text((edit_source_url_path(source_url))),
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

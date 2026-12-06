@@ -54,22 +54,32 @@
         } }
   ];
 
-  const rowData = [
-    <% titles.each do |title| %>
-      { id:<%= title.id %>,
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = titles.map do |title|
+      {
+        id: grid_literal((title.id)),
         apocryphon: {
-          id: "<%= title.apocryphon_id %>",
-          display_name: "<%= @apocryphon_display_names[title.apocryphon_id] %>",
+          id: grid_text((title.apocryphon_id)),
+          display_name: grid_text((@apocryphon_display_names[title.apocryphon_id])),
         },
-        title_orig: "<%= title.title_orig.html_safe %>",
-        title_orig_transliteration: "<%= title.title_orig_transliteration %>",
-        title_translation: "<%= title.title_translation %>",
-        language_id: "<%= title.language_id %>",
-        italicized: "<%= title.italicized %>",
-        links: { show: "<%= title_path(title) %>", edit: "<%= edit_title_path(title) %>", delete_btn: 'delete_<%= title.id %>', flip_btn: "flip_<%= title.id %>", show_toggle: <%= title.apocryphon.blank? %> }
-      },
-    <% end %>
-  ];
+        title_orig: grid_text((title.title_orig.html_safe)),
+        title_orig_transliteration: grid_text((title.title_orig_transliteration)),
+        title_translation: grid_text((title.title_translation)),
+        language_id: grid_text((title.language_id)),
+        italicized: grid_text((title.italicized)),
+        links: {
+          show: grid_text((title_path(title))),
+          edit: grid_text((edit_title_path(title))),
+          delete_btn: "delete_#{grid_text((title.id))}",
+          flip_btn: "flip_#{grid_text((title.id))}",
+          show_toggle: grid_literal((title.apocryphon.blank?)),
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

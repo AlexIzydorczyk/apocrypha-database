@@ -28,16 +28,24 @@
     } }
   ];
 
-  const rowData = [
-    <% religious_orders.each do |religious_order| %>
-      { id:<%= religious_order.id %>,
-        order_name: "<%= religious_order.order_name %>",
-        abbreviation: "<%= religious_order.abbreviation %>",
-        notes: `<%= religious_order.notes %>`,
-        links: { show: "<%= religious_order_path(religious_order) %>", edit: "<%= edit_religious_order_path(religious_order) %>", delete_btn: 'delete_<%= religious_order.id %>' }
-      },
-    <% end %>
-  ];
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = religious_orders.map do |religious_order|
+      {
+        id: grid_literal((religious_order.id)),
+        order_name: grid_text((religious_order.order_name)),
+        abbreviation: grid_text((religious_order.abbreviation)),
+        notes: grid_text((religious_order.notes)),
+        links: {
+          show: grid_text((religious_order_path(religious_order))),
+          edit: grid_text((edit_religious_order_path(religious_order))),
+          delete_btn: "delete_#{grid_text((religious_order.id))}",
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

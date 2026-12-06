@@ -26,28 +26,35 @@
     } }
   ];
 
-  const rowData = [
-    <% texts.each do |text| %>
-      { id:<%= text.id %>,
-        content_id: "<%= text.content_id %>",
-        text_pages_folios: "<%= text.text_pages_folios_from %> - <%= text.text_pages_folios_to %>",
-        decoration: "<%= text.decoration %>",
-        title_folios_pages: "<%= text.title_pages_folios_from %> - <%= text.title_pages_folios_to %>",
-        manuscript_title_orig: "<%= text.manuscript_title_orig %>",
-        manuscript_title_orig_transliteration: "<%= text.manuscript_title_orig_transliteration %>",
-        manuscript_title_translation: "<%= text.manuscript_title_translation %>",
-        pages_folios_colophon: "<%= text.colophon_pages_folios_from %> - <%= text.colophon_pages_folios_to %>",
-        colophon_orig: "<%= text.colophon_orig.html_safe %>",
-        colophon_transliteration: "<%= text.colophon_transliteration.html_safe %>",
-        colophon_translation: "<%= text.colophon_translation.html_safe %>",
-        notes: "<%= text.notes %>",
-        transcriber_id: "<%= text.transcriber_id %>",
-        version: "<%= text.version %>",
-        extent: "<%= text.extent %>",
-        links: { show: "<%= text_path(text) %>", edit: "<%= edit_text_path(text) %>" }
-      },
-    <% end %>
-  ];
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = texts.map do |text|
+      {
+        id: grid_literal((text.id)),
+        content_id: grid_text((text.content_id)),
+        text_pages_folios: "#{grid_text((text.text_pages_folios_from))} - #{grid_text((text.text_pages_folios_to))}",
+        decoration: grid_text((text.decoration)),
+        title_folios_pages: "#{grid_text((text.title_pages_folios_from))} - #{grid_text((text.title_pages_folios_to))}",
+        manuscript_title_orig: grid_text((text.manuscript_title_orig)),
+        manuscript_title_orig_transliteration: grid_text((text.manuscript_title_orig_transliteration)),
+        manuscript_title_translation: grid_text((text.manuscript_title_translation)),
+        pages_folios_colophon: "#{grid_text((text.colophon_pages_folios_from))} - #{grid_text((text.colophon_pages_folios_to))}",
+        colophon_orig: grid_text((text.colophon_orig.html_safe)),
+        colophon_transliteration: grid_text((text.colophon_transliteration.html_safe)),
+        colophon_translation: grid_text((text.colophon_translation.html_safe)),
+        notes: grid_text((text.notes)),
+        transcriber_id: grid_text((text.transcriber_id)),
+        version: grid_text((text.version)),
+        extent: grid_text((text.extent)),
+        links: {
+          show: grid_text((text_path(text))),
+          edit: grid_text((edit_text_path(text))),
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

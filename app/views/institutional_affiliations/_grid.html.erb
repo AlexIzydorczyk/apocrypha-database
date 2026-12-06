@@ -15,14 +15,24 @@
     } }
   ];
 
-  const rowData = [
-    <% institutional_affiliations.each do |institutional_affiliation| %>
-      { id:<%= institutional_affiliation.id %>,
-        institution_id: "<%= institutional_affiliation.institution_id %>",religious_order_id: "<%= institutional_affiliation.religious_order_id %>",start_date: "<%= institutional_affiliation.start_date %>",end_date: "<%= institutional_affiliation.end_date %>",
-        links: { show: "<%= institutional_affiliation_path(institutional_affiliation) %>", edit: "<%= edit_institutional_affiliation_path(institutional_affiliation) %>" }
-      },
-    <% end %>
-  ];
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = institutional_affiliations.map do |institutional_affiliation|
+      {
+        id: grid_literal((institutional_affiliation.id)),
+        institution_id: grid_text((institutional_affiliation.institution_id)),
+        religious_order_id: grid_text((institutional_affiliation.religious_order_id)),
+        start_date: grid_text((institutional_affiliation.start_date)),
+        end_date: grid_text((institutional_affiliation.end_date)),
+        links: {
+          show: grid_text((institutional_affiliation_path(institutional_affiliation))),
+          edit: grid_text((edit_institutional_affiliation_path(institutional_affiliation))),
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

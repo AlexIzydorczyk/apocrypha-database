@@ -62,74 +62,76 @@
     ]},
   ];
 
-  const rowData = [
-    <% @queries.each do |key, value| %>
-      <% value.each do |rec| %>
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = @queries.flat_map do |key, value|
+      value.map do |rec|
+        br = key == :booklist_references ? rec : @new_booklist_reference
+        apocryphon = br.record_type == 'Apocryphon' ? br.record : @new_apocryphon
+        bs = key == :booklist_sections ? rec : ( key == :booklist_references ? br.booklist_section : @new_booklist_section)
+        bl = key == :booklists ? rec : ( key == :booklist_references ? br.booklist_section.booklist : ( key == :booklist_sections ? bs.booklist : @new_booklist_section))
         {
-          apocryphon: { //from booklist_reference
-            <% br = key == :booklist_references ? rec : @new_booklist_reference %>
-            <% apocryphon = br.record_type == 'Apocryphon' ? br.record : @new_apocryphon %>
-            id: <%= apocryphon.id || "undefined" %>,
-            apocryphon_no: `<%= apocryphon.apocryphon_no.html_safe %>`,
-            main_english_title: `<%= @grid_title_texts[apocryphon.main_english_title_id].try(:html_safe) if apocryphon.id.present? %>`,
-            other_english_titles: `<%= @grid_other_titles[apocryphon.id][:english].map{ |t| t.html_safe }.join(', ').html_safe if apocryphon.id.present? %>`,
-            main_latin_title: `<%= @grid_title_texts[apocryphon.main_latin_title_id].try(:html_safe) if apocryphon.id.present? %>`,
-            other_latin_titles: `<%= @grid_other_titles[apocryphon.id][:latin].map{ |t| t.html_safe }.join(', ').html_safe if apocryphon.id.present? %>`,
-            all_english_titles: <%= apocryphon.id.present? ? [@grid_title_texts[apocryphon.main_english_title_id], @grid_other_titles[apocryphon.id][:english].map{ |t| t.html_safe }].flatten.to_json.html_safe : "[]" %>,
-            all_latin_titles: <%= apocryphon.id.present? ? [@grid_title_texts[apocryphon.main_latin_title_id], @grid_other_titles[apocryphon.id][:latin].map{ |t| t.html_safe }].flatten.to_json.html_safe : "[]" %>,
-            e_clavis_link: `<%= apocryphon.e_clavis_link.html_safe %>`,
+          apocryphon: {
+            **(apocryphon.id ? { id: apocryphon.id } : {}),
+            apocryphon_no: grid_text((apocryphon.apocryphon_no.html_safe)),
+            main_english_title: grid_text((@grid_title_texts[apocryphon.main_english_title_id].try(:html_safe) if apocryphon.id.present?)),
+            other_english_titles: grid_text((@grid_other_titles[apocryphon.id][:english].map{ |t| t.html_safe }.join(', ').html_safe if apocryphon.id.present?)),
+            main_latin_title: grid_text((@grid_title_texts[apocryphon.main_latin_title_id].try(:html_safe) if apocryphon.id.present?)),
+            other_latin_titles: grid_text((@grid_other_titles[apocryphon.id][:latin].map{ |t| t.html_safe }.join(', ').html_safe if apocryphon.id.present?)),
+            all_english_titles: grid_literal((apocryphon.id.present? ? [@grid_title_texts[apocryphon.main_english_title_id], @grid_other_titles[apocryphon.id][:english].map{ |t| t.html_safe }].flatten.to_json.html_safe : "[]")),
+            all_latin_titles: grid_literal((apocryphon.id.present? ? [@grid_title_texts[apocryphon.main_latin_title_id], @grid_other_titles[apocryphon.id][:latin].map{ |t| t.html_safe }].flatten.to_json.html_safe : "[]")),
+            e_clavis_link: grid_text((apocryphon.e_clavis_link.html_safe)),
           },
           excerpt: {
-            <% bs = key == :booklist_sections ? rec : ( key == :booklist_references ? br.booklist_section : @new_booklist_section) %>
-            id:'<%= bs.id %>',
-            sequence_no: "<%= bs.sequence_no %>",
-            heading_orig: "<%= bs.heading_orig.try(:html_safe) %>",
-            heading_orig_transliteration: "<%= bs.heading_orig_transliteration.try(:html_safe) %>",
-            heading_translation: "<%= bs.heading_translation.try(:html_safe) %>",
-            relevant_text_orig: "<%= bs.relevant_text_orig.try(:html_safe) %>",
-            relevant_text_orig_transliteration: "<%= bs.relevant_text_orig_transliteration.try(:html_safe) %>",
-            relevant_text_translation: "<%= bs.relevant_text_translation.try(:html_safe) %>",
-            manuscript: "<%= bs.manuscript.try(:display_name) %>"
+            id: grid_text((bs.id)),
+            sequence_no: grid_text((bs.sequence_no)),
+            heading_orig: grid_text((bs.heading_orig.try(:html_safe))),
+            heading_orig_transliteration: grid_text((bs.heading_orig_transliteration.try(:html_safe))),
+            heading_translation: grid_text((bs.heading_translation.try(:html_safe))),
+            relevant_text_orig: grid_text((bs.relevant_text_orig.try(:html_safe))),
+            relevant_text_orig_transliteration: grid_text((bs.relevant_text_orig_transliteration.try(:html_safe))),
+            relevant_text_translation: grid_text((bs.relevant_text_translation.try(:html_safe))),
+            manuscript: grid_text((bs.manuscript.try(:display_name))),
           },
           booklist: {
-            <% bl = key == :booklists ? rec : ( key == :booklist_references ? br.booklist_section.booklist : ( key == :booklist_sections ? bs.booklist : @new_booklist_section)) %>
-            id: '<%= bl.id %>',
-            booklist_type: "<%= bl.booklist_type %>",
-            booklist_no: "<%= bl.booklist_no.present? ? bl.booklist_no : bl.id %>",
-            library_owner: "<%= bl.display_library_owner.try(:html_safe) %>",
-            library_owner_first_name: "<%= bl.library_owner.try(:first_name_vernacular) %>",
-            library_owner_last_name: "<%= bl.library_owner.try(:last_name_vernacular) %>",
-            library_owner_id: "<%= bl.library_owner_id %>",
-            institution_id: "<%= bl.institution_id %>",
-            institution_name: "<%= bl.institution.try(:name).try(:html_safe) %>",
-            institution_name_alternative: "<%= bl.institution.try(:name_alt).try(:html_safe) %>",
-            location_id: "<%= bl.location_id %>",
-            city: "<%= bl.location.try(:city) %>",
-            city_alt: "<%= bl.location.try(:city_alt) %>",
-            region: "<%= bl.location.try(:region) %>",
-            region_alt: "<%= bl.location.try(:region_alt) %>",
-            country: "<%= bl.location.try(:country) %>",
-            diocese: "<%= bl.location.try(:diocese) %>",
-            diocese_alt: "<%= bl.location.try(:diocese_alt) %>",
-            language_id: "<%= bl.language_id %>",
-            language_name: "<%= bl.try(:language).try(:language_name) %>",
-            religious_order_id: "<%= bl.religious_order_id %>",
-            religious_order_name: "<%= bl.religious_order.try(:order_name) %>",
-            religious_order_abbreviation: "<%= bl.religious_order.try(:abbreviation) %>",
-            title_orig: "<%= bl.title_orig %>",
-            title_orig_transliteration: "<%= bl.title_orig_transliteration %>",
-            title_orig_translation: "<%= bl.title_orig_translation %>",
-            date_from: "<%= bl.date_from %>",
-            date_to: "<%= bl.date_to %>",
-            specific_date: "<%= bl.specific_date %>",
-            notes: `<%= bl.notes %>`,
-            authors: `<%= bl.authors.map(&:full_name).join(', ').html_safe %>`
+            id: grid_text((bl.id)),
+            booklist_type: grid_text((bl.booklist_type)),
+            booklist_no: grid_text((bl.booklist_no.present? ? bl.booklist_no : bl.id)),
+            library_owner: grid_text((bl.display_library_owner.try(:html_safe))),
+            library_owner_first_name: grid_text((bl.library_owner.try(:first_name_vernacular))),
+            library_owner_last_name: grid_text((bl.library_owner.try(:last_name_vernacular))),
+            library_owner_id: grid_text((bl.library_owner_id)),
+            institution_id: grid_text((bl.institution_id)),
+            institution_name: grid_text((bl.institution.try(:name).try(:html_safe))),
+            institution_name_alternative: grid_text((bl.institution.try(:name_alt).try(:html_safe))),
+            location_id: grid_text((bl.location_id)),
+            city: grid_text((bl.location.try(:city))),
+            city_alt: grid_text((bl.location.try(:city_alt))),
+            region: grid_text((bl.location.try(:region))),
+            region_alt: grid_text((bl.location.try(:region_alt))),
+            country: grid_text((bl.location.try(:country))),
+            diocese: grid_text((bl.location.try(:diocese))),
+            diocese_alt: grid_text((bl.location.try(:diocese_alt))),
+            language_id: grid_text((bl.language_id)),
+            language_name: grid_text((bl.try(:language).try(:language_name))),
+            religious_order_id: grid_text((bl.religious_order_id)),
+            religious_order_name: grid_text((bl.religious_order.try(:order_name))),
+            religious_order_abbreviation: grid_text((bl.religious_order.try(:abbreviation))),
+            title_orig: grid_text((bl.title_orig)),
+            title_orig_transliteration: grid_text((bl.title_orig_transliteration)),
+            title_orig_translation: grid_text((bl.title_orig_translation)),
+            date_from: grid_text((bl.date_from)),
+            date_to: grid_text((bl.date_to)),
+            specific_date: grid_text((bl.specific_date)),
+            notes: grid_text((bl.notes)),
+            authors: grid_text((bl.authors.map(&:full_name).join(', ').html_safe)),
           },
-        },
-
-      <% end %>
-    <% end %>
-  ];
+        }
+      end
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
 
   const gridOptions = {

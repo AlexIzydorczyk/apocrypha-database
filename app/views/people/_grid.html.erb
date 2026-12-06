@@ -51,34 +51,39 @@
     } }
   ];
 
-  const rowData = [
-    <% people.each do |person| %>
-      { id:<%= person.id %>,
-        prefix_english: `<%= person.prefix_english.html_safe %>`,
-        first_name_english: `<%= person.first_name_english.html_safe %>`,
-        middle_name_english: `<%= person.middle_name_english.html_safe %>`,
-        last_name_english: `<%= person.last_name_english.html_safe %>`,
-        suffix_vernacular: `<%= person.suffix_vernacular.html_safe %>`,
-        prefix_vernacular: `<%= person.prefix_vernacular.html_safe %>`,
-        first_name_vernacular: `<%= person.first_name_vernacular.html_safe %>`,
-        middle_name_vernacular: `<%= person.middle_name_vernacular.html_safe %>`,
-        last_name_vernacular: `<%= person.last_name_vernacular.html_safe %>`,
-        suffix_vernacular: `<%= person.suffix_vernacular.html_safe %>`,
-        prefix_transliteration: `<%= person.prefix_transliteration.html_safe %>`,
-        first_name_transliteration: `<%= person.first_name_transliteration.html_safe %>`,
-        middle_name_transliteration: `<%= person.middle_name_transliteration.html_safe %>`,
-        last_name_transliteration: `<%= person.last_name_transliteration.html_safe %>`,
-        suffix_transliteration: `<%= person.suffix_transliteration.html_safe %>`,
-        birth_date: "<%= person.birth_date %>",
-        death_date: "<%= person.death_date %>",
-        character: "<%= person.character %>",
-        viaf: "<%= person.viaf %>",
-        links: { show: "<%= person_path(person) %>",
-         edit: "<%= edit_person_path(person) %>",
-         delete_btn: 'delete_<%= person.id %>' }
-      },
-    <% end %>
-  ];
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = people.map do |person|
+      {
+        id: grid_literal((person.id)),
+        prefix_english: grid_text((person.prefix_english.html_safe)),
+        first_name_english: grid_text((person.first_name_english.html_safe)),
+        middle_name_english: grid_text((person.middle_name_english.html_safe)),
+        last_name_english: grid_text((person.last_name_english.html_safe)),
+        suffix_vernacular: grid_text((person.suffix_vernacular.html_safe)),
+        prefix_vernacular: grid_text((person.prefix_vernacular.html_safe)),
+        first_name_vernacular: grid_text((person.first_name_vernacular.html_safe)),
+        middle_name_vernacular: grid_text((person.middle_name_vernacular.html_safe)),
+        last_name_vernacular: grid_text((person.last_name_vernacular.html_safe)),
+        prefix_transliteration: grid_text((person.prefix_transliteration.html_safe)),
+        first_name_transliteration: grid_text((person.first_name_transliteration.html_safe)),
+        middle_name_transliteration: grid_text((person.middle_name_transliteration.html_safe)),
+        last_name_transliteration: grid_text((person.last_name_transliteration.html_safe)),
+        suffix_transliteration: grid_text((person.suffix_transliteration.html_safe)),
+        birth_date: grid_text((person.birth_date)),
+        death_date: grid_text((person.death_date)),
+        character: grid_text((person.character)),
+        viaf: grid_text((person.viaf)),
+        links: {
+          show: grid_text((person_path(person))),
+          edit: grid_text((edit_person_path(person))),
+          delete_btn: "delete_#{grid_text((person.id))}",
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

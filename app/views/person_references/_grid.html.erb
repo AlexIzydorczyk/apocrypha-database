@@ -13,14 +13,21 @@
     } }
   ];
 
-  const rowData = [
-    <% person_references.each do |person_reference| %>
-      { id:<%= person_reference.id %>,
-        record_id: "<%= person_reference.record_id %>",person_id: "<%= person_reference.person_id %>",
-        links: { show: "<%= person_reference_path(person_reference) %>" }
-      },
-    <% end %>
-  ];
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = person_references.map do |person_reference|
+      {
+        id: grid_literal((person_reference.id)),
+        record_id: grid_text((person_reference.record_id)),
+        person_id: grid_text((person_reference.person_id)),
+        links: {
+          show: grid_text((person_reference_path(person_reference))),
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,
