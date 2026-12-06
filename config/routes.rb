@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
 	devise_for :users
-  resources :users
+  # Pages that never worked (leftover scaffolding) are left out of the routes below; records are
+  # created from the editor menu / grids and edited on their edit pages or in the grids.
+  resources :users, only: %i[index create update]
 
 	root to: "application#about"
 
@@ -11,16 +13,16 @@ Rails.application.routes.draw do
   get 'research', to: 'application#research'
   get 'editor_menu', to: 'application#index'
 
-  resources :mailers do
+  resources :mailers, only: [] do
     collection do
       post :send_feedback
     end
   end
 
-  resources :person_references
+  resources :person_references, except: %i[new edit]
   resources :modern_source_references
   resources :source_urls
-  resources :modern_sources, path: "bibliography" do
+  resources :modern_sources, path: "bibliography", except: %i[new] do
     collection do
       post :create_from_booklist
       post :create_from_text
@@ -29,10 +31,10 @@ Rails.application.routes.draw do
   end
   resources :sections, path: "master"
   resources :sections
-  resources :booklist_references
-  resources :booklists
+  resources :booklist_references, only: %i[create update destroy]
+  resources :booklists, except: %i[new]
   resources :text_urls
-  resources :texts
+  resources :texts, except: %i[new]
   resources :contents do
     collection do
       put :sort
@@ -45,7 +47,7 @@ Rails.application.routes.draw do
       post :create_from_content
     end
   end
-  resources :apocrypha do
+  resources :apocrypha, except: %i[new] do
     put :make_non_apocryphal
     collection do
       post :create_from_booklist
@@ -56,14 +58,14 @@ Rails.application.routes.draw do
       put :sort
     end
   end
-  resources :people
-  resources :booklets do
+  resources :people, except: %i[show]
+  resources :booklets, except: %i[new show] do
     collection do
       put :sort
       post :create_from_booklist
     end
     resources :contents do
-      resources :texts
+      resources :texts, except: %i[new]
     end
   end
   resources :manuscripts do
@@ -72,7 +74,7 @@ Rails.application.routes.draw do
     collection do
       post :create_from_booklist
     end
-    resources :booklets do
+    resources :booklets, except: %i[show] do
       collection do
         post :create_from_booklist
       end
@@ -80,11 +82,11 @@ Rails.application.routes.draw do
         collection do
           post :create_from_booklist
         end
-        resources :texts
+        resources :texts, except: %i[new]
       end
     end
     resources :contents do
-      resources :texts
+      resources :texts, except: %i[new]
     end
   end
   resources :language_references
@@ -95,7 +97,7 @@ Rails.application.routes.draw do
   resources :locations
   resources :writing_systems
   resources :change_logs
-  resources :booklist_sections
+  resources :booklist_sections, except: %i[new edit]
   resources :user_grid_states, only: :destroy do
     patch :set_default
     collection do
@@ -104,6 +106,6 @@ Rails.application.routes.draw do
       get :get
     end
   end
-  resources :manuscript_booklists
+  resources :manuscript_booklists, except: %i[new]
 
 end
