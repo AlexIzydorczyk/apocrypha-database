@@ -42,28 +42,36 @@
     }
   ];
 
-  const rowData = [
-    <% apocrypha.each do |apocryphon| %>
-      { id:<%= apocryphon.id %>,
-        apocryphon_no: "<%= apocryphon.apocryphon_no %>",
-        main_english_title: `<%= @grid_title_texts[apocryphon.main_english_title_id].try(:html_safe) %>`,
-        main_latin_title: `<%= @grid_title_texts[apocryphon.main_latin_title_id].try(:html_safe) %>`,
-        english_abbreviation: `<%= apocryphon.english_abbreviation.html_safe %>`,
-        latin_abbreviation: `<%= apocryphon.latin_abbreviation.html_safe %>`,
-        other_english_titles: "<%= apocryphon.titles.select { |t| t.language_id == english_id && t.id != apocryphon.main_english_title_id }.sort_by(&:title_orig).map{ |t| t.title_orig.html_safe }.join(', ') %>",
-        other_latin_titles: "<%= apocryphon.titles.select { |t| t.language_id == latin_id && t.id != apocryphon.main_latin_title_id }.sort_by(&:title_orig).map{ |t| t.title_orig.html_safe }.join(', ') %>",
-        cant_no: "<%= apocryphon.cant_no %>",
-        bhl_no: "<%= apocryphon.bhl_no %>",
-        bhg_no: "<%= apocryphon.bhg_no %>",
-        bho_no: "<%= apocryphon.bho_no %>",
-        e_clavis_no: "<%= apocryphon.e_clavis_no %>",
-        e_clavis_link: "<%= apocryphon.e_clavis_link %>",
-        languages_list: "<%= @grid_languages_lists[apocryphon.id] %>",
-        notes: `<%= apocryphon.notes %>`,
-        links: { edit: "<%= edit_apocryphon_path(apocryphon) %>", eclavis: "<%= apocryphon.e_clavis_link %>", delete_btn: 'delete_<%= apocryphon.id %>' },
-      },
-    <% end %>
-  ];
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = apocrypha.map do |apocryphon|
+      {
+        id: grid_literal((apocryphon.id)),
+        apocryphon_no: grid_text((apocryphon.apocryphon_no)),
+        main_english_title: grid_text((@grid_title_texts[apocryphon.main_english_title_id].try(:html_safe))),
+        main_latin_title: grid_text((@grid_title_texts[apocryphon.main_latin_title_id].try(:html_safe))),
+        english_abbreviation: grid_text((apocryphon.english_abbreviation.html_safe)),
+        latin_abbreviation: grid_text((apocryphon.latin_abbreviation.html_safe)),
+        other_english_titles: grid_text((apocryphon.titles.select { |t| t.language_id == english_id && t.id != apocryphon.main_english_title_id }.sort_by(&:title_orig).map{ |t| t.title_orig.html_safe }.join(', '))),
+        other_latin_titles: grid_text((apocryphon.titles.select { |t| t.language_id == latin_id && t.id != apocryphon.main_latin_title_id }.sort_by(&:title_orig).map{ |t| t.title_orig.html_safe }.join(', '))),
+        cant_no: grid_text((apocryphon.cant_no)),
+        bhl_no: grid_text((apocryphon.bhl_no)),
+        bhg_no: grid_text((apocryphon.bhg_no)),
+        bho_no: grid_text((apocryphon.bho_no)),
+        e_clavis_no: grid_text((apocryphon.e_clavis_no)),
+        e_clavis_link: grid_text((apocryphon.e_clavis_link)),
+        languages_list: grid_text((@grid_languages_lists[apocryphon.id])),
+        notes: grid_text((apocryphon.notes)),
+        links: {
+          edit: grid_text((edit_apocryphon_path(apocryphon))),
+          eclavis: grid_text((apocryphon.e_clavis_link)),
+          delete_btn: "delete_#{grid_text((apocryphon.id))}",
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

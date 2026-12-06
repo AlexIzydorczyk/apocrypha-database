@@ -61,35 +61,36 @@
         }
   ];
 
-  const rowData = [
-    <% institutions.each do |institution| %>
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = institutions.map do |institution|
       {
-        id:<%= institution.id %>,
-        name_alt: "<%= institution.name_alt.html_safe %>",
-        name: "<%= institution.name.html_safe %>",
-        name_transliteration: "<%= institution.name_transliteration.html_safe %>",
-        location_id: "<%= institution.location.try(:id) %>",
-        city: "<%= institution.location.try(:city) %>",
-        city_alt: "<%= institution.location.try(:city_alt) %>",
-        region: "<%= institution.location.try(:region) %>",
-        region_alt: "<%= institution.location.try(:region_alt) %>",
-        country: "<%= institution.location.try(:country).try(:html_safe) %>",
-        diocese: "<%= institution.location.try(:diocese) %>",
-        diocese_alt: "<%= institution.location.try(:diocese_alt) %>",
-        religious_order_id: "<%= institution.religious_order_id %>",
-        religious_order_name: "<%= institution.religious_order.try(:order_name) %>",
-        religious_order_abbr: "<%= institution.religious_order.try(:abbreviation) %>",
+        id: grid_literal((institution.id)),
+        name_alt: grid_text((institution.name_alt.html_safe)),
+        name: grid_text((institution.name.html_safe)),
+        name_transliteration: grid_text((institution.name_transliteration.html_safe)),
+        location_id: grid_text((institution.location.try(:id))),
+        city: grid_text((institution.location.try(:city))),
+        city_alt: grid_text((institution.location.try(:city_alt))),
+        region: grid_text((institution.location.try(:region))),
+        region_alt: grid_text((institution.location.try(:region_alt))),
+        country: grid_text((institution.location.try(:country).try(:html_safe))),
+        diocese: grid_text((institution.location.try(:diocese))),
+        diocese_alt: grid_text((institution.location.try(:diocese_alt))),
+        religious_order_id: grid_text((institution.religious_order_id)),
+        religious_order_name: grid_text((institution.religious_order.try(:order_name))),
+        religious_order_abbr: grid_text((institution.religious_order.try(:abbreviation))),
         links: {
-          show: "<%= institution_path(institution) %>",
-          edit: "<%= edit_institution_path(institution) %>",
-          delete_btn: 'delete_<%= institution.id %>'
+          show: grid_text((institution_path(institution))),
+          edit: grid_text((edit_institution_path(institution))),
+          delete_btn: "delete_#{grid_text((institution.id))}",
         },
-        location_links: {
-
-        }
-      },
-    <% end %>
-  ];
+        location_links: {},
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

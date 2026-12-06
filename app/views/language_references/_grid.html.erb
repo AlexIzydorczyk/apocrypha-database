@@ -13,14 +13,22 @@
     } }
   ];
 
-  const rowData = [
-    <% language_references.each do |language_reference| %>
-      { id:<%= language_reference.id %>,
-        record_id: "<%= language_reference.record_id %>",language_id: "<%= language_reference.language_id %>",
-        links: { show: "<%= language_reference_path(language_reference) %>", edit: "<%= edit_language_reference_path(language_reference) %>" }
-      },
-    <% end %>
-  ];
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = language_references.map do |language_reference|
+      {
+        id: grid_literal((language_reference.id)),
+        record_id: grid_text((language_reference.record_id)),
+        language_id: grid_text((language_reference.language_id)),
+        links: {
+          show: grid_text((language_reference_path(language_reference))),
+          edit: grid_text((edit_language_reference_path(language_reference))),
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

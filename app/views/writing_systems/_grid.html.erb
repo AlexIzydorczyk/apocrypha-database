@@ -12,14 +12,21 @@
     } }
   ];
 
-  const rowData = [
-    <% writing_systems.each do |writing_system| %>
-      { id:<%= writing_system.id %>,
-        name: "<%= writing_system.name %>",
-        links: { show: "<%= writing_system_path(writing_system) %>", edit: "<%= edit_writing_system_path(writing_system) %>" }
-      },
-    <% end %>
-  ];
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = writing_systems.map do |writing_system|
+      {
+        id: grid_literal((writing_system.id)),
+        name: grid_text((writing_system.name)),
+        links: {
+          show: grid_text((writing_system_path(writing_system))),
+          edit: grid_text((edit_writing_system_path(writing_system))),
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

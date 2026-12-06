@@ -15,14 +15,24 @@
     } }
   ];
 
-  const rowData = [
-    <% modern_source_references.each do |modern_source_reference| %>
-      { id:<%= modern_source_reference.id %>,
-        record_id: "<%= modern_source_reference.record_id %>",modern_source_id: "<%= modern_source_reference.modern_source_id %>",specific_page: "<%= modern_source_reference.specific_page %>",siglum: "<%= modern_source_reference.siglum %>",
-        links: { show: "<%= modern_source_reference_path(modern_source_reference) %>", edit: "<%= edit_modern_source_reference_path(modern_source_reference) %>" }
-      },
-    <% end %>
-  ];
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = modern_source_references.map do |modern_source_reference|
+      {
+        id: grid_literal((modern_source_reference.id)),
+        record_id: grid_text((modern_source_reference.record_id)),
+        modern_source_id: grid_text((modern_source_reference.modern_source_id)),
+        specific_page: grid_text((modern_source_reference.specific_page)),
+        siglum: grid_text((modern_source_reference.siglum)),
+        links: {
+          show: grid_text((modern_source_reference_path(modern_source_reference))),
+          edit: grid_text((edit_modern_source_reference_path(modern_source_reference))),
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

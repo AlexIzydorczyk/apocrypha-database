@@ -141,65 +141,65 @@
       params.data.institution_id = <%= Institution.pluck(:name, :id).to_h.to_json.html_safe %>[params.newValue]
     }
 
-    const rowData = [
-    <% manuscripts.each do |manuscript| %>
-    { id:<%= manuscript.id %>,
-      identifier: "<%= manuscript.identifier %>",
-      census_no: "<%= manuscript.census_no %>",
-      status: "<%= manuscript.status %>",
-
-      institution_id: "<%= manuscript.institution_id %>",
-      institution_name: `<%= manuscript.institution.try(:display_name).try(:html_safe) %>`,
-      institution_name_alternative: "<%= manuscript.institution.try(:name_alt) %>",
-      institution_city: "<%= manuscript.institution.try(:location).try(:city) %>",
-      institution_city_alt: "<%= manuscript.institution.try(:location).try(:city_alt) %>",
-      institution_region: "<%= manuscript.institution.try(:location).try(:region) %>",
-      institution_region_alt: "<%= manuscript.institution.try(:location).try(:region_alt) %>",
-      institution_country: `<%= manuscript.institution.try(:location).try(:country).try(:html_safe) %>`,
-      institution_diocese: "<%= manuscript.institution.try(:location).try(:diocese) %>",
-      institution_diocese_alt: "<%= manuscript.institution.try(:location).try(:diocese_alt) %>",
-
-      genesis_institution_id: "<%= manuscript.genesis_institution_id %>",
-      genesis_institution_name: "<%= manuscript.genesis_institution.try(:name) %>",
-      genesis_institution_name_alternative: "<%= manuscript.genesis_institution.try(:name_alt) %>",
-
-      genesis_location_id: "<%= manuscript.genesis_location_id %>",
-      city: "<%= manuscript.genesis_location.try(:city) %>",
-      city_alt: "<%= manuscript.genesis_location.try(:city_alt) %>",
-      region: "<%= manuscript.genesis_location.try(:region) %>",
-      region_alt: "<%= manuscript.genesis_location.try(:region_alt) %>",
-      country: "<%= manuscript.genesis_location.try(:country) %>",
-      diocese: "<%= manuscript.genesis_location.try(:diocese) %>",
-      diocese_alt: "<%= manuscript.genesis_location.try(:diocese_alt) %>",
-
-      religious_order_id: "<%= manuscript.genesis_religious_order_id %>",
-      religious_order_name: "<%= manuscript.genesis_religious_order.try(:order_name) %>",
-      religious_order_abbreviation: "<%= manuscript.genesis_religious_order.try(:abbreviation) %>",
-
-      correspondent_names: <%= manuscript.correspondents.map(&:full_name).to_json.html_safe %>,
-      correspondent_ids: <%= manuscript.correspondents.map(&:id).to_json.html_safe %>,
-
-      transcriber_names: <%= manuscript.transcribers.map(&:full_name).to_json.html_safe %>,
-      transcriber_ids: <%= manuscript.transcribers.map(&:id).to_json.html_safe %>,
-
-      compiler_names: <%= manuscript.compilers.map(&:full_name).to_json.html_safe %>,
-      compiler_ids: <%= manuscript.compilers.map(&:id).to_json.html_safe %>,
-
-      shelfmark: "<%= manuscript.shelfmark.html_safe %>",
-      old_shelfmark: "<%= manuscript.old_shelfmark.html_safe  %>",
-      material: "<%= manuscript.material.html_safe  %>",
-      dimensions: "<%= manuscript.dimensions.html_safe %>",
-      leaf_page_no: "<%= manuscript.leaf_page_no %>",
-      date_from: "<%= manuscript.date_from.html_safe  %>",
-      date_to: "<%= manuscript.date_to.html_safe  %>",
-      specific_date: "<%= manuscript.specific_date.html_safe %>",
-      content_type: `<%= manuscript.content_type.html_safe %>`,
-      notes: `<%= manuscript.notes.html_safe  %>`,
-      languages: <%= manuscript.languages.map(&:language_name).to_json.html_safe %>,
-      links: { show: "<%= manuscript_path(manuscript) %>", edit: "<%= edit_manuscript_path(manuscript) %>", delete_btn: 'delete_<%= manuscript.id %>' }
-    },
-    <% end %>
-    ];
+    <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+        JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+    <%
+      grid_rows = manuscripts.map do |manuscript|
+        {
+          id: grid_literal((manuscript.id)),
+          identifier: grid_text((manuscript.identifier)),
+          census_no: grid_text((manuscript.census_no)),
+          status: grid_text((manuscript.status)),
+          institution_id: grid_text((manuscript.institution_id)),
+          institution_name: grid_text((manuscript.institution.try(:display_name).try(:html_safe))),
+          institution_name_alternative: grid_text((manuscript.institution.try(:name_alt))),
+          institution_city: grid_text((manuscript.institution.try(:location).try(:city))),
+          institution_city_alt: grid_text((manuscript.institution.try(:location).try(:city_alt))),
+          institution_region: grid_text((manuscript.institution.try(:location).try(:region))),
+          institution_region_alt: grid_text((manuscript.institution.try(:location).try(:region_alt))),
+          institution_country: grid_text((manuscript.institution.try(:location).try(:country).try(:html_safe))),
+          institution_diocese: grid_text((manuscript.institution.try(:location).try(:diocese))),
+          institution_diocese_alt: grid_text((manuscript.institution.try(:location).try(:diocese_alt))),
+          genesis_institution_id: grid_text((manuscript.genesis_institution_id)),
+          genesis_institution_name: grid_text((manuscript.genesis_institution.try(:name))),
+          genesis_institution_name_alternative: grid_text((manuscript.genesis_institution.try(:name_alt))),
+          genesis_location_id: grid_text((manuscript.genesis_location_id)),
+          city: grid_text((manuscript.genesis_location.try(:city))),
+          city_alt: grid_text((manuscript.genesis_location.try(:city_alt))),
+          region: grid_text((manuscript.genesis_location.try(:region))),
+          region_alt: grid_text((manuscript.genesis_location.try(:region_alt))),
+          country: grid_text((manuscript.genesis_location.try(:country))),
+          diocese: grid_text((manuscript.genesis_location.try(:diocese))),
+          diocese_alt: grid_text((manuscript.genesis_location.try(:diocese_alt))),
+          religious_order_id: grid_text((manuscript.genesis_religious_order_id)),
+          religious_order_name: grid_text((manuscript.genesis_religious_order.try(:order_name))),
+          religious_order_abbreviation: grid_text((manuscript.genesis_religious_order.try(:abbreviation))),
+          correspondent_names: manuscript.correspondents.map(&:full_name),
+          correspondent_ids: manuscript.correspondents.map(&:id),
+          transcriber_names: manuscript.transcribers.map(&:full_name),
+          transcriber_ids: manuscript.transcribers.map(&:id),
+          compiler_names: manuscript.compilers.map(&:full_name),
+          compiler_ids: manuscript.compilers.map(&:id),
+          shelfmark: grid_text((manuscript.shelfmark.html_safe)),
+          old_shelfmark: grid_text((manuscript.old_shelfmark.html_safe)),
+          material: grid_text((manuscript.material.html_safe)),
+          dimensions: grid_text((manuscript.dimensions.html_safe)),
+          leaf_page_no: grid_text((manuscript.leaf_page_no)),
+          date_from: grid_text((manuscript.date_from.html_safe)),
+          date_to: grid_text((manuscript.date_to.html_safe)),
+          specific_date: grid_text((manuscript.specific_date.html_safe)),
+          content_type: grid_text((manuscript.content_type.html_safe)),
+          notes: grid_text((manuscript.notes.html_safe)),
+          languages: manuscript.languages.map(&:language_name),
+          links: {
+            show: grid_text((manuscript_path(manuscript))),
+            edit: grid_text((edit_manuscript_path(manuscript))),
+            delete_btn: "delete_#{grid_text((manuscript.id))}",
+          },
+        }
+      end
+    %>
+    const rowData = <%= grid_json(grid_rows) %>;
 
     const gridOptions = {
       columnDefs: columnDefs,

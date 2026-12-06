@@ -22,6 +22,30 @@ module ApplicationHelper
 		html.html_safe
 	end
 
+	# Grid rows for a <script> block: JSON with <, >, & and line separators escaped, so no value
+	# can end the script or break the JavaScript around it. (The json gem's native generator is
+	# several times faster than ActiveSupport's to_json for thousands of rows.)
+	def grid_json(rows)
+		ERB::Util.json_escape(JSON.generate(rows)).html_safe
+	end
+
+	# A grid cell's text exactly as a quoted `"<%= value %>"` produced it in the old JavaScript rows:
+	# HTML-escaped, unless the value was marked html_safe (raw HTML). Returns a plain String, which
+	# is cheaper to build and to encode than an html_safe buffer.
+	def grid_text(value)
+		value.html_safe? ? String.new(value.to_s) : ERB::Util.unwrapped_html_escape(value)
+	end
+
+	# The value an unquoted `<%= value %>` produced in the grids' old hand-written JavaScript rows:
+	# the number, boolean or JSON it printed. nil stays nil; other text stays text.
+	def grid_literal(value)
+		return value if value.nil? || value.is_a?(Numeric) || value == true || value == false
+		text = ERB::Util.html_escape(value).to_str
+		JSON.parse(text)
+	rescue JSON::ParserError
+		text
+	end
+
 	def english_id
 		@_english_language_id ||= Language.find_or_create_by(language_name: 'English', requires_transliteration: false).id
 	end

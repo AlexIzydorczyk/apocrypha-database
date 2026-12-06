@@ -95,47 +95,53 @@
     } }<% end %>
   ];
 
-  const rowData = [
-    <% booklists.each do |bl| %>
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = booklists.map do |bl|
       {
-        id: <%= bl.id %>,
-        booklist_type: "<%= bl.booklist_type %>",
-        booklist_no: "<%= bl.booklist_no.present? ? bl.booklist_no : bl.id %>",
-        library_owner: "<%= bl.display_library_owner.try(:html_safe) %>",
-        library_owner_first_name: "<%= bl.library_owner.try(:first_name_vernacular) %>",
-        library_owner_last_name: "<%= bl.library_owner.try(:last_name_vernacular) %>",
-        library_owner_full_name: "<%= bl.library_owner.try(:full_name) %>",
-        library_owner_id: "<%= bl.library_owner_id %>",
-        institution_id: "<%= bl.institution_id %>",
-        institution_name: "<%= bl.institution.try(:name).try(:html_safe) %>",
-        institution_name_alternative: "<%= bl.institution.try(:name_alt).try(:html_safe) %>",
-        location_id: "<%= bl.location_id %>",
-        city: "<%= bl.location.try(:city) %>",
-        city_alt: "<%= bl.location.try(:city_alt) %>",
-        region: "<%= bl.location.try(:region) %>",
-        region_alt: "<%= bl.location.try(:region_alt) %>",
-        country: "<%= bl.location.try(:country) %>",
-        diocese: "<%= bl.location.try(:diocese) %>",
-        diocese_alt: "<%= bl.location.try(:diocese_alt) %>",
-        language_id: "<%= bl.language_id %>",
-        language_name: "<%= bl.try(:language).try(:language_name) %>",
-        religious_order_id: "<%= bl.religious_order_id %>",
-        religious_order_name: "<%= bl.religious_order.try(:order_name) %>",
-        religious_order_abbreviation: "<%= bl.religious_order.try(:abbreviation) %>",
-        title_orig: "<%= bl.title_orig %>",
-        title_orig_transliteration: "<%= bl.title_orig_transliteration %>",
-        title_orig_translation: "<%= bl.title_orig_translation %>",
-        date_from: "<%= bl.date_from %>",
-        date_to: "<%= bl.date_to %>",
-        specific_date: "<%= bl.specific_date %>",
-        apocrypha_mentioned: "<%= bl.apocrypha_mentioned %>",
-        extant_as_ms: "<%= bl.extant_as_ms %>",
-        notes: `<%= bl.notes %>`,
-        authors: `<%= bl.authors.map(&:full_name).join(', ').html_safe %>`,
-        links: { edit: "<%= edit_booklist_path(bl) %>", delete_btn: 'delete_<%= bl.id %>' }
-      },
-    <% end %>
-  ];
+        id: grid_literal((bl.id)),
+        booklist_type: grid_text((bl.booklist_type)),
+        booklist_no: grid_text((bl.booklist_no.present? ? bl.booklist_no : bl.id)),
+        library_owner: grid_text((bl.display_library_owner.try(:html_safe))),
+        library_owner_first_name: grid_text((bl.library_owner.try(:first_name_vernacular))),
+        library_owner_last_name: grid_text((bl.library_owner.try(:last_name_vernacular))),
+        library_owner_full_name: grid_text((bl.library_owner.try(:full_name))),
+        library_owner_id: grid_text((bl.library_owner_id)),
+        institution_id: grid_text((bl.institution_id)),
+        institution_name: grid_text((bl.institution.try(:name).try(:html_safe))),
+        institution_name_alternative: grid_text((bl.institution.try(:name_alt).try(:html_safe))),
+        location_id: grid_text((bl.location_id)),
+        city: grid_text((bl.location.try(:city))),
+        city_alt: grid_text((bl.location.try(:city_alt))),
+        region: grid_text((bl.location.try(:region))),
+        region_alt: grid_text((bl.location.try(:region_alt))),
+        country: grid_text((bl.location.try(:country))),
+        diocese: grid_text((bl.location.try(:diocese))),
+        diocese_alt: grid_text((bl.location.try(:diocese_alt))),
+        language_id: grid_text((bl.language_id)),
+        language_name: grid_text((bl.try(:language).try(:language_name))),
+        religious_order_id: grid_text((bl.religious_order_id)),
+        religious_order_name: grid_text((bl.religious_order.try(:order_name))),
+        religious_order_abbreviation: grid_text((bl.religious_order.try(:abbreviation))),
+        title_orig: grid_text((bl.title_orig)),
+        title_orig_transliteration: grid_text((bl.title_orig_transliteration)),
+        title_orig_translation: grid_text((bl.title_orig_translation)),
+        date_from: grid_text((bl.date_from)),
+        date_to: grid_text((bl.date_to)),
+        specific_date: grid_text((bl.specific_date)),
+        apocrypha_mentioned: grid_text((bl.apocrypha_mentioned)),
+        extant_as_ms: grid_text((bl.extant_as_ms)),
+        notes: grid_text((bl.notes)),
+        authors: grid_text((bl.authors.map(&:full_name).join(', ').html_safe)),
+        links: {
+          edit: grid_text((edit_booklist_path(bl))),
+          delete_btn: "delete_#{grid_text((bl.id))}",
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   function numberSort(num1, num2){
       return num1 - num2;

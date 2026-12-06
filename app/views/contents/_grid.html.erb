@@ -15,18 +15,24 @@
     } }
   ];
 
-  const rowData = [
-    <% contents.each do |content| %>
-      { 
-        id:<%= content.id %>,
-        booklet_id: "<%= content.booklet_id %>",
-        sequence_no: "<%= content.sequence_no %>",
-        title_id: "<%= content.title_id %>",
-        author_id: "<%= content.author_id %>",
-        links: { show: "<%= content_path(content) %>", edit: "<%= edit_content_path(content) %>" }
-      },
-    <% end %>
-  ];
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = contents.map do |content|
+      {
+        id: grid_literal((content.id)),
+        booklet_id: grid_text((content.booklet_id)),
+        sequence_no: grid_text((content.sequence_no)),
+        title_id: grid_text((content.title_id)),
+        author_id: grid_text((content.author_id)),
+        links: {
+          show: grid_text((content_path(content))),
+          edit: grid_text((edit_content_path(content))),
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

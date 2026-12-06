@@ -40,25 +40,33 @@
   }
   ];
 
-  const rowData = [
-  <% locations.each do |location| %>
-  { id:<%= location.id %>,
-    country: "<%= location.country.html_safe %>",
-    city_alt: "<%= location.city_alt %>",
-    city: "<%= location.city %>",
-    city_translilteration: "<%= location.city_translilteration %>",
-    region_alt: "<%= location.region_alt %>",
-    region: "<%= location.region %>",
-    region_transliteration: "<%= location.region_transliteration %>",
-    diocese_alt: "<%= location.diocese_alt %>",
-    diocese: "<%= location.diocese %>",
-    diocese_transliteration: "<%= location.diocese_transliteration %>",
-    longitude: "<%= location.longitude %>",
-    latitude: "<%= location.latitude %>",
-    links: { show: "<%= location_path(location) %>", edit: "<%= edit_location_path(location) %>", delete_btn: 'delete_<%= location.id %>'}
-  },
-  <% end %>
-  ];
+  <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
+      JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
+  <%
+    grid_rows = locations.map do |location|
+      {
+        id: grid_literal((location.id)),
+        country: grid_text((location.country.html_safe)),
+        city_alt: grid_text((location.city_alt)),
+        city: grid_text((location.city)),
+        city_translilteration: grid_text((location.city_translilteration)),
+        region_alt: grid_text((location.region_alt)),
+        region: grid_text((location.region)),
+        region_transliteration: grid_text((location.region_transliteration)),
+        diocese_alt: grid_text((location.diocese_alt)),
+        diocese: grid_text((location.diocese)),
+        diocese_transliteration: grid_text((location.diocese_transliteration)),
+        longitude: grid_text((location.longitude)),
+        latitude: grid_text((location.latitude)),
+        links: {
+          show: grid_text((location_path(location))),
+          edit: grid_text((edit_location_path(location))),
+          delete_btn: "delete_#{grid_text((location.id))}",
+        },
+      }
+    end
+  %>
+  const rowData = <%= grid_json(grid_rows) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,
