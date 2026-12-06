@@ -9,6 +9,12 @@
   margin-left: auto !important;
 }
 
+// Buttons side by side in a grid cell (Actions: edit / delete / display) used to touch.
+// Joined button groups keep their own spacing.
+.ag-cell :not(.btn-group) > .btn + .btn {
+  margin-left: .375rem;
+}
+
 :root {
   --orange: #DE3838;
   --faded-orange: #9F492D15;
