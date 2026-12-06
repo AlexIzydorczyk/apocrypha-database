@@ -1,0 +1,310 @@
+<%
+  tables = @map[:tables]
+  groups = @map[:groups].index_by { |g| g[:id] }
+  by_id = tables.index_by { |t| t[:id] }
+  client = @map.merge(tables: tables.map { |t| t.merge(grid_url: (t[:grid] ? send(t[:grid]) : nil)).except(:grid) })
+  sentences = lambda do |table|
+    @map[:relations].select { |r| r[:mode] != "detailed" && (r[:source] == table || r[:target] == table) }
+                    .map { |r| r[:source] == table ? r[:forward] : r[:reverse] }.uniq
+  end
+%>
+<div class="container-fluid database-map">
+  <div class="breadcrumbs">
+    <%= link_to "Editor Menu", editor_menu_path %>
+    <i class="far fa-chevron-right"></i>
+    Database map
+  </div>
+  <h1>Database map</h1>
+  <p class="dbmap-intro">
+    Each box is one kind of record in Apocrypharius, with how many there are; lines show how they connect.
+    <strong>Click a box or a line</strong> to see what it stores and how it connects. Drag to move things, scroll or pinch to zoom.
+    The map is read from the live database, so it stays up to date as the site changes.
+  </p>
+
+  <div class="dbmap-toolbar">
+    <input id="dbmap-search" class="form-control" list="dbmap-names" placeholder="Find a table…" autocomplete="off">
+    <datalist id="dbmap-names">
+      <% tables.each do |t| %><option value="<%= t[:label] %>"></option><% end %>
+    </datalist>
+    <label class="dbmap-toggle"><input type="checkbox" id="dbmap-links"> Show link tables</label>
+    <label class="dbmap-toggle"><input type="checkbox" id="dbmap-system"> Show website &amp; account tables</label>
+    <span class="dbmap-buttons">
+      <button type="button" id="dbmap-fit" class="btn btn-sm btn-outline-action">Fit to screen</button>
+      <button type="button" id="dbmap-reset" class="btn btn-sm btn-outline-action">Reset layout</button>
+    </span>
+  </div>
+
+  <div class="dbmap-legend" id="dbmap-legend">
+    <% @map[:groups].each do |g| %>
+      <% next unless tables.any? { |t| t[:group] == g[:id] } %>
+      <button type="button" class="dbmap-chip" data-group="<%= g[:id] %>" style="--chip: <%= g[:color] %>"><span></span><%= g[:label] %></button>
+    <% end %>
+  </div>
+
+  <div class="dbmap-main">
+    <div id="dbmap-canvas" role="img" aria-label="Diagram of the tables in the database and how they connect. The same information is in the list below."></div>
+    <aside id="dbmap-panel" aria-live="polite">
+      <h2>How to read this</h2>
+      <p>Records are grouped by colour: <em>manuscripts</em>, <em>booklists</em>, <em>apocrypha &amp; titles</em>, the <em>people, places &amp; institutions</em> they mention, and so on.</p>
+      <p>A line means one kind of record points to another, for example each booklet belongs to one manuscript.</p>
+      <p>Some connections go through a <em>link table</em> (for example the one linking people to manuscripts as scribes or compilers). These are drawn as dashed lines; tick “Show link tables” to see the link tables themselves.</p>
+      <p class="text-muted">Select a box to begin.</p>
+    </aside>
+  </div>
+
+  <details class="dbmap-list">
+    <summary>Prefer reading? See every table as a list</summary>
+    <% @map[:groups].each do |g| %>
+      <% members = tables.select { |t| t[:group] == g[:id] } %>
+      <% next if members.empty? %>
+      <h3 style="--chip: <%= g[:color] %>"><span></span><%= g[:label] %></h3>
+      <% members.each do |t| %>
+        <section>
+          <h4><%= t[:label] %> <small><%= number_with_delimiter(t[:count]) %> <%= t[:count] == 1 ? "record" : "records" %><%= " · link table" if t[:kind] == :link %></small></h4>
+          <% if t[:description].present? %><p><%= t[:description] %></p><% end %>
+          <% if t[:note] %><p><%= t[:note] %></p><% end %>
+          <% if (lines = sentences.(t[:id])).any? %><ul><% lines.each do |line| %><li><%= line %></li><% end %></ul><% end %>
+          <% if t[:grid] %><p><%= link_to "Open the #{t[:label].downcase} grid", send(t[:grid]) %></p><% end %>
+        </section>
+      <% end %>
+    <% end %>
+  </details>
+</div>
+
+<style>
+  .database-map h1 { margin-bottom: .25rem; }
+  .dbmap-intro { max-width: 60rem; color: #374151; }
+  .dbmap-toolbar { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; margin: 1rem 0 .5rem; }
+  .dbmap-toolbar #dbmap-search { max-width: 16rem; }
+  .dbmap-toggle { display: inline-flex; gap: .4rem; align-items: center; margin: 0; cursor: pointer; }
+  .dbmap-buttons { display: inline-flex; gap: .5rem; }
+  .dbmap-legend { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
+  .dbmap-chip { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: .15rem .7rem .15rem .45rem; font-size: .85rem; display: inline-flex; align-items: center; gap: .4rem; }
+  .dbmap-chip span, .dbmap-list h3 span { width: .8rem; height: .8rem; border-radius: 50%; background: var(--chip); display: inline-block; }
+  .dbmap-chip.active { border-color: var(--chip); box-shadow: 0 0 0 2px var(--chip) inset; }
+  .dbmap-main { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1rem; }
+  #dbmap-canvas { height: 78vh; min-height: 30rem; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+  #dbmap-panel { height: 78vh; min-height: 30rem; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; padding: 1rem 1.1rem; font-size: .92rem; }
+  #dbmap-panel h2 { font-size: 1.25rem; margin: 0 0 .35rem; border: none; }
+  #dbmap-panel h3 { font-size: .95rem; margin: 1.1rem 0 .4rem; border: none; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; }
+  #dbmap-panel ul { padding-left: 1.1rem; margin-bottom: .5rem; }
+  #dbmap-panel li { margin-bottom: .35rem; }
+  #dbmap-panel .dbmap-meta { color: #4b5563; margin-bottom: .6rem; }
+  #dbmap-panel .dbmap-group { display: inline-block; border-radius: 999px; padding: 0 .55rem; font-size: .8rem; color: #fff; margin-right: .4rem; }
+  #dbmap-panel .dbmap-jump { border: none; background: none; padding: 0; color: var(--orange, #d9534f); text-decoration: underline; cursor: pointer; font: inherit; }
+  #dbmap-panel .dbmap-fields li { list-style: none; margin-left: -1.1rem; display: flex; justify-content: space-between; gap: .75rem; border-bottom: 1px solid #f3f4f6; padding: .15rem 0; }
+  #dbmap-panel .dbmap-fields .type { color: #6b7280; white-space: nowrap; }
+  #dbmap-panel .dbmap-via { color: #6b7280; font-size: .85rem; }
+  .dbmap-list { margin: 1.5rem 0 3rem; }
+  .dbmap-list summary { font-weight: 600; cursor: pointer; }
+  .dbmap-list h3 { display: flex; align-items: center; gap: .5rem; font-size: 1.15rem; margin-top: 1.5rem; border: none; }
+  .dbmap-list section { margin: .5rem 0 1rem 1.3rem; }
+  .dbmap-list h4 { font-size: 1rem; margin-bottom: .2rem; border: none; }
+  .dbmap-list h4 small { color: #6b7280; font-weight: 400; }
+  @media (max-width: 991.98px) {
+    .dbmap-main { grid-template-columns: 1fr; }
+    #dbmap-canvas { height: 60vh; }
+    #dbmap-panel { height: auto; max-height: none; }
+  }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js" integrity="sha384-IWROdLKRsN1UuJywMlWl7/blXQ8GEooN2n7dzTxfEPd7ybYIKCUJ2Ol/1Gpf3YV4" crossorigin="anonymous"></script>
+<script>
+(function () {
+  const DATA = <%= ERB::Util.json_escape(client.to_json).html_safe %>;
+  const groups = Object.fromEntries(DATA.groups.map((g) => [g.id, g]));
+  const tables = Object.fromEntries(DATA.tables.map((t) => [t.id, t]));
+  const relations = Object.fromEntries(DATA.relations.map((r) => [r.id, r]));
+  const $ = (id) => document.getElementById(id);
+  const panel = $("dbmap-panel"), showLinks = $("dbmap-links"), showSystem = $("dbmap-system");
+  let cy, selected = null;
+
+  // Where each table sits: apocrypha on top, manuscripts (left) and booklists (right) in the middle,
+  // provenance, people & places and bibliography below, languages at the bottom. Tables not listed
+  // here (added later) go in a row underneath.
+  const POSITIONS = {
+    apocrypha: [480, 0], titles: [480, 120],
+    manuscript_urls: [-10, 300], manuscripts: [200, 300], booklets: [200, 420], contents: [200, 540],
+    texts: [200, 660], text_urls: [-10, 660], sections: [200, 780],
+    manuscript_booklists: [750, 300], booklists: [975, 300], booklist_references: [750, 420], booklist_sections: [975, 420],
+    ownerships: [480, 400],
+    person_references: [480, 530], people: [480, 640], institutions: [710, 640], religious_orders: [480, 760], locations: [710, 760],
+    institutional_affiliations: [595, 860],
+    modern_source_references: [975, 530], modern_sources: [975, 640], source_urls: [975, 760],
+    language_references: [250, 1010], languages: [480, 1010], writing_systems: [710, 1010],
+    users: [1210, 300], change_logs: [1210, 420], user_grid_states: [1210, 540],
+  };
+  function position(id, index) { return POSITIONS[id] || [index * 230, 1100]; }
+
+  const tint = (hex, amount) => {           // mix a colour with white
+    const n = parseInt(hex.slice(1), 16), mix = (c) => Math.round(c + (255 - c) * amount);
+    return `rgb(${mix(n >> 16)}, ${mix((n >> 8) & 255)}, ${mix(n & 255)})`;
+  };
+  const records = (n) => `${n.toLocaleString()} ${n === 1 ? "record" : "records"}`;
+  const visible = (t) => (t.kind !== "link" || showLinks.checked) && (t.kind !== "system" || showSystem.checked);
+  const ruler = document.createElement("canvas").getContext("2d");
+  const textWidth = (text, font) => { ruler.font = font; return ruler.measureText(text).width; };
+
+  function elements() {
+    const shown = DATA.tables.filter(visible), ids = new Set(shown.map((t) => t.id));
+    const els = [];
+    for (const g of DATA.groups) {
+      if (shown.some((t) => t.group === g.id)) els.push({ group: "nodes", data: { id: "group:" + g.id, label: g.label, color: g.color, fill: tint(g.color, 0.9) }, classes: "group" });
+    }
+    for (const t of shown) {
+      const g = groups[t.group];
+      const w = Math.max(textWidth(t.label, "600 15px Inter, sans-serif"), textWidth(records(t.count), "600 15px Inter, sans-serif")) + 32;
+      const [x, y] = position(t.id, shown.filter((s) => !POSITIONS[s.id]).indexOf(t));
+      els.push({ group: "nodes", position: { x, y }, data: { id: t.id, parent: "group:" + t.group, display: `${t.label}\n${records(t.count)}`, color: g.color, fill: tint(g.color, t.kind === "link" ? 0.95 : 0.78), w, h: 50 }, classes: "table " + t.kind });
+    }
+    const mode = showLinks.checked ? "detailed" : "simple", merged = new Map();
+    for (const r of DATA.relations) {
+      if ((r.mode !== "both" && r.mode !== mode) || !ids.has(r.source) || !ids.has(r.target) || r.source === r.target) continue;
+      const key = [r.source, r.target].sort().join("|");
+      if (!merged.has(key)) merged.set(key, { source: r.source, target: r.target, rels: [] });
+      merged.get(key).rels.push(r);
+    }
+    for (const [key, m] of merged) {
+      const labels = [...new Set(m.rels.map((r) => r.label))];
+      els.push({ group: "edges", data: { id: "edge:" + key, source: m.source, target: m.target, rels: m.rels.map((r) => r.id),
+        label: labels.length > 3 ? labels.slice(0, 3).join(", ") + ", …" : labels.join(", ") }, classes: m.rels.some((r) => r.via) ? "via" : "" });
+    }
+    return els;
+  }
+
+  function resetPositions(animate) {
+    const loose = cy.nodes(".table").filter((n) => !POSITIONS[n.id()]).map((n) => n.id());
+    cy.nodes(".table").forEach((n) => {
+      const [x, y] = position(n.id(), loose.indexOf(n.id()));
+      animate ? n.animate({ position: { x, y } }, { duration: 350 }) : n.position({ x, y });
+    });
+  }
+
+  function build() {
+    cy.elements().remove();
+    cy.add(elements());
+    cy.fit(undefined, 24);
+    if (selected && cy.getElementById(selected).length) select(selected, false); else clearFocus();
+  }
+
+  function clearFocus() {
+    cy.elements().removeClass("faded highlighted");
+    document.querySelectorAll(".dbmap-chip").forEach((c) => c.classList.remove("active"));
+  }
+  function focusOn(eles) {
+    clearFocus();
+    cy.elements().not(eles).not(".group").addClass("faded");
+    eles.addClass("highlighted");
+  }
+
+  // --- details panel (built with textContent: nothing from the data is parsed as HTML) ---
+  const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
+  const jump = (id) => el("button", { type: "button", className: "dbmap-jump", textContent: tables[id].label, onclick: () => select(id, true) });
+  function sentenceFor(r, perspective) { return r.source === perspective ? r.forward : r.reverse; }
+
+  function showTable(t) {
+    const g = groups[t.group];
+    panel.replaceChildren(
+      el("h2", { textContent: t.label }),
+      el("div", { className: "dbmap-meta" }, el("span", { className: "dbmap-group", textContent: g.label, style: `background:${g.color}` }), records(t.count) + (t.kind === "link" ? " · link table" : "")),
+      ...(t.description ? [el("p", { textContent: t.description })] : []),
+      ...(t.note ? [el("p", { textContent: t.note })] : []),
+      ...(t.grid_url ? [el("p", {}, el("a", { href: t.grid_url, className: "btn btn-sm btn-outline-action", textContent: "Open the " + t.label.toLowerCase() + " grid" }))] : []));
+    const mode = showLinks.checked ? "detailed" : "simple";
+    const rels = DATA.relations.filter((r) => (r.mode === "both" || r.mode === mode) && (r.source === t.id || r.target === t.id));
+    if (rels.length) {
+      const list = el("ul");
+      for (const r of rels) {
+        const other = r.source === t.id ? r.target : r.source;
+        const li = el("li", {}, sentenceFor(r, t.id) + " ");
+        if (other !== t.id && tables[other]) li.append(el("span", { className: "dbmap-via" }, "→ ", jump(other)));
+        if (r.via && tables[r.via]) li.append(el("div", { className: "dbmap-via", textContent: "through " + tables[r.via].label.toLowerCase() }));
+        list.append(li);
+      }
+      panel.append(el("h3", { textContent: "How it connects" }), list);
+    }
+    const fields = t.columns.filter((c) => !c.technical), technical = t.columns.filter((c) => c.technical);
+    const list = el("ul", { className: "dbmap-fields" });
+    for (const c of fields) {
+      const type = c.link_to && tables[c.link_to] ? el("span", { className: "type" }, "→ ", jump(c.link_to)) : el("span", { className: "type", textContent: c.type });
+      list.append(el("li", {}, el("span", { textContent: c.label }), type));
+    }
+    panel.append(el("h3", { textContent: `What it stores (${fields.length} fields)` }), list);
+    if (technical.length) panel.append(el("p", { className: "dbmap-via", textContent: `Plus ${technical.length} technical fields: ${technical.map((c) => c.name).join(", ")}.` }));
+  }
+
+  function showEdge(edge) {
+    const a = tables[edge.data("source")], b = tables[edge.data("target")];
+    const list = el("ul");
+    for (const id of edge.data("rels")) {
+      const r = relations[id];
+      const li = el("li", { textContent: sentenceFor(r, r.source) });
+      if (r.via && tables[r.via]) li.append(el("div", { className: "dbmap-via", textContent: "through " + tables[r.via].label.toLowerCase() }));
+      list.append(li);
+    }
+    panel.replaceChildren(el("h2", {}, jump(a.id), " ↔ ", jump(b.id)), list);
+  }
+
+  function select(id, center) {
+    const node = cy.getElementById(id);
+    const t = tables[id];
+    if (!node.length && t) {                  // hidden by a switch: turn it on first
+      if (t.kind === "link") showLinks.checked = true;
+      if (t.kind === "system") showSystem.checked = true;
+      selected = id; build(); return;
+    }
+    if (!node.length) return;
+    selected = id;
+    cy.$(":selected").unselect(); node.select();
+    focusOn(node.closedNeighborhood());
+    showTable(t);
+    if (center) cy.animate({ center: { eles: node }, zoom: Math.max(cy.zoom(), 1) }, { duration: 350 });
+  }
+
+  function init() {
+    cy = cytoscape({
+      container: $("dbmap-canvas"), wheelSensitivity: 0.25, minZoom: 0.2, maxZoom: 3,
+      style: [
+        { selector: "node.group", style: { shape: "round-rectangle", "background-color": "data(fill)", "background-opacity": 0.55, "border-width": 1, "border-color": "data(color)",
+          label: "data(label)", "text-valign": "top", "text-halign": "center", "text-margin-y": -6, "font-size": 16, "font-weight": 700, color: "data(color)", "font-family": "Inter, sans-serif", padding: 18 } },
+        { selector: "node.table", style: { shape: "round-rectangle", width: "data(w)", height: "data(h)", "background-color": "data(fill)", "border-width": 2, "border-color": "data(color)",
+          label: "data(display)", "text-wrap": "wrap", "text-valign": "center", "text-halign": "center", "font-size": 15, "font-weight": 600, color: "#1f2937", "font-family": "Inter, sans-serif", "line-height": 1.3 } },
+        { selector: "node.link", style: { "border-style": "dashed", "font-weight": 500 } },
+        { selector: "node.table:selected", style: { "border-width": 4, "border-color": "#111827" } },
+        { selector: "edge", style: { width: 1.4, "line-color": "#c3c8d0", "curve-style": "bezier", "font-size": 13, "font-family": "Inter, sans-serif", color: "#111827",
+          "text-background-color": "#ffffff", "text-background-opacity": 0.92, "text-background-padding": 3, "text-rotation": "autorotate" } },
+        { selector: "edge.via", style: { "line-style": "dashed" } },
+        { selector: "edge.highlighted", style: { width: 2.6, "line-color": "#4b5563", label: "data(label)", "z-index": 20 } },
+        { selector: ".faded", style: { opacity: 0.18 } },
+      ],
+      elements: [],
+    });
+    cy.on("tap", "node.table", (e) => select(e.target.id(), false));
+    cy.on("tap", "edge", (e) => { selected = null; cy.$(":selected").unselect(); focusOn(e.target.union(e.target.connectedNodes())); showEdge(e.target); });
+    cy.on("tap", (e) => { if (e.target === cy) { selected = null; clearFocus(); } });
+    cy.on("mouseover", "node.table", (e) => { if (!selected) focusOn(e.target.closedNeighborhood()); });
+    cy.on("mouseout", "node.table", () => { if (!selected) clearFocus(); });
+    cy.on("mouseover", "edge", (e) => e.target.addClass("highlighted"));
+    cy.on("mouseout", "edge", (e) => { if (!e.target.connectedNodes().some((n) => n.id() === selected)) e.target.removeClass("highlighted"); });
+
+    showLinks.addEventListener("change", build);
+    showSystem.addEventListener("change", build);
+    $("dbmap-fit").addEventListener("click", () => cy.animate({ fit: { padding: 24 } }, { duration: 350 }));
+    $("dbmap-reset").addEventListener("click", () => { resetPositions(true); setTimeout(() => cy.animate({ fit: { padding: 24 } }, { duration: 350 }), 380); });
+    $("dbmap-search").addEventListener("change", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const t = DATA.tables.find((x) => x.label.toLowerCase() === q) || DATA.tables.find((x) => x.label.toLowerCase().includes(q));
+      if (t) select(t.id, true);
+    });
+    document.querySelectorAll(".dbmap-chip").forEach((chip) => chip.addEventListener("click", () => {
+      const group = cy.getElementById("group:" + chip.dataset.group).children();
+      if (!group.length) return;
+      selected = null; focusOn(group.union(group.connectedEdges())); chip.classList.add("active");
+      cy.animate({ fit: { eles: group, padding: 60 } }, { duration: 350 });
+    }));
+    build();
+  }
+
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(init);
+})();
+</script>
