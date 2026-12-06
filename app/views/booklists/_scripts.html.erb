@@ -104,12 +104,26 @@ function runTomSelects(){
 			$('#new-language').modal('show');
 		}
 	});
+	<%# The apocryphon and manuscript option lists are the same for every section: build them once
+	    (they used to be rebuilt per section, recounting every table on every item). %>
+	<% apocrypha_options_js = manuscript_options_js = nil %>
 	<% booklist.booklist_sections.each do |bs| %>
+		<% apocrypha_options_js ||= capture do %>
+				<% apocrypha_options = Apocryphon.all.includes(:titles).to_a %>
+				<% apocryphon_names = Apocryphon.display_names(apocrypha_options) %>
+				<% apocrypha_options.each_with_index do |ap, i| %>
+					{ value: 'Apocryphon_<%= ap.id %>', text: `<%= apocryphon_names[ap.id] %>`, other_titles: `<%= ap.titles.map{ |t| t.title_orig }.to_json.html_safe %>` }<%= ',' unless i == (apocrypha_options.size - 1) %>
+				<% end %>
+		<% end %>
+		<% manuscript_options_js ||= capture do %>
+				<% manuscript_options = Manuscript.all.includes(institution: :location).to_a %>
+				<% manuscript_options.each_with_index do |ma, i| %>
+					{ value: '<%= ma.id %>', text: '<%= ma.long_display_name %>', city: `<%= ma.city %>` }<%= ',' unless i == (manuscript_options.size - 1) %>
+				<% end %>
+		<% end %>
 		new TomSelect("#apocrypha-mentioned-section-<%= bs.id %>",{
 			options: [
-				<% Apocryphon.all.each_with_index do |ap, i| %>
-					{ value: 'Apocryphon_<%= ap.id %>', text: `<%= ap.display_name %>`, other_titles: `<%= ap.titles.map{ |t| t.title_orig }.to_json.html_safe %>` }<%= ',' unless i == (Apocryphon.all.count - 1) %>
-				<% end %>
+<%= apocrypha_options_js %>
 			],
 			sortField: { field: "text", direction: "asc" }, 
 			maxItems: 1,
@@ -117,9 +131,7 @@ function runTomSelects(){
 		});
 		new TomSelect("#booklist_section_<%= bs.id %>_manuscript_id",{
 			options: [
-				<% Manuscript.all.each_with_index do |ma, i| %>
-					{ value: '<%= ma.id %>', text: '<%= ma.long_display_name %>', city: `<%= ma.city %>` }<%= ',' unless i == (Manuscript.all.count - 1) %>
-				<% end %>
+<%= manuscript_options_js %>
 			],
 			items: ['<%= bs.manuscript_id %>'],
 			sortField: { field: "city", direction: "asc" }, maxItems: 1, maxOptions: null
@@ -127,8 +139,9 @@ function runTomSelects(){
 	<% end %>
 	new TomSelect("#preserved-in",{
 		options: [
-			<% ModernSource.all.each_with_index do |ms, i| %>
-				{ value: '<%= ms.id %>', text: `<%= ms.display_name %>` }<%= ',' unless i == (ModernSource.all.count - 1) %>
+			<% modern_sources = ModernSource.all.to_a %>
+			<% modern_sources.each_with_index do |ms, i| %>
+				{ value: '<%= ms.id %>', text: `<%= ms.display_name %>` }<%= ',' unless i == (modern_sources.size - 1) %>
 			<% end %>
 		],
 		sortField: { field: "city", direction: "asc" }, maxItems: 1, 

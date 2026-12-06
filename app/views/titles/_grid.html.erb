@@ -59,7 +59,7 @@
       { id:<%= title.id %>,
         apocryphon: {
           id: "<%= title.apocryphon_id %>",
-          display_name: "<%= title.apocryphon.try(:display_name) %>",
+          display_name: "<%= @apocryphon_display_names[title.apocryphon_id] %>",
         },
         title_orig: "<%= title.title_orig.html_safe %>",
         title_orig_transliteration: "<%= title.title_orig_transliteration %>",

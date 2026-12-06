@@ -5,6 +5,9 @@ class ApocryphaController < ApplicationController
 
   def index
     @apocrypha = Apocryphon.all.includes(:languages, :titles, :language_references)
+    # Bulk-load what the grid shows (it used to run ~7 queries per apocryphon).
+    @grid_title_texts = Title.where(id: @apocrypha.flat_map { |a| [a.main_english_title_id, a.main_latin_title_id] }.compact).pluck(:id, :title_orig).to_h
+    @grid_languages_lists = Apocryphon.languages_lists(@apocrypha.map(&:id))
 
     ugs = user_signed_in? && current_user.user_grid_states.exists?(record_type: "Apocryphon") ? current_user.user_grid_states.where(record_type: "Apocryphon").first : (UserGridState.exists?(record_type: "Apocryphon", is_default: true) ? UserGridState.where(record_type: "Apocryphon", is_default: true).first : nil)
 

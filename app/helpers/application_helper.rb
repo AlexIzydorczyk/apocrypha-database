@@ -1,14 +1,14 @@
 module ApplicationHelper
 	def english_id
-		Language.find_or_create_by(language_name: 'English', requires_transliteration: false).id
+		@_english_language_id ||= Language.find_or_create_by(language_name: 'English', requires_transliteration: false).id
 	end
 
 	def latin_id
-		Language.find_or_create_by(language_name: 'Latin', requires_transliteration: false).id
+		@_latin_language_id ||= Language.find_or_create_by(language_name: 'Latin', requires_transliteration: false).id
 	end
 
 	def latin_writing_system_id
-		WritingSystem.find_or_create_by(name: "Latin").id
+		@_latin_writing_system_id ||= WritingSystem.find_or_create_by(name: "Latin").id
 	end
 
 	def sort_hash_keys obj, keys

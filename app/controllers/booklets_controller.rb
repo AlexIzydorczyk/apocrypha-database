@@ -4,7 +4,7 @@ class BookletsController < ApplicationController
   before_action :allow_for_editor, only: %i[ edit update destroy create sort ]
 
   def index
-    @booklets = Booklet.all
+    @booklets = Booklet.all.includes(:manuscript)
   end
 
   def show
