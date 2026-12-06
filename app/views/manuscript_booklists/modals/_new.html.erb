@@ -18,11 +18,11 @@
 						<select class="form-control" name="manuscript_booklist[<%= parent.class == Manuscript ? "booklist" : "manuscript" %>_id]" id="manuscript_booklist_<%= parent.class == Manuscript ? "booklist" : "manuscript" %>_id" placeholder="Select a <%= parent.class == Manuscript ? "booklist" : "manuscript" %>">
 								<option></option>
 								<% if parent.class == Manuscript %>
-									<% Booklist.all.each do |b| %>
+									<% Booklist.all.includes(:library_owner, :institution, :religious_order, :location).each do |b| %>
 										<option value="<%= b.id %>"><%= b.display_name %></option>
 									<% end %>
 								<% else %>
-									<% Manuscript.all.each do |b| %>
+									<% Manuscript.all.includes({ institution: :location }, :genesis_location).each do |b| %>
 										<option value="<%= b.id %>"><%= b.display_name %></option>
 									<% end %>
 								<% end %>

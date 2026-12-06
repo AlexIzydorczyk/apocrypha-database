@@ -14,18 +14,8 @@
     { headerName: "Date", field: "date"}   
   ];
 
-  const rowData = [
-    <% change_logs.each do |change_log| %>
-      { id:<%= change_log.id %>,
-        user_id: "<%= change_log.user.email %>",
-        controller_name: "<%= change_log.controller_name %>",
-        action_name: "<%= change_log.action_name %>",
-        record_id: "<%= change_log.record_id %>",
-        additional_info: "<%= change_log.additional_info %>",
-        date: "<%= change_log.created_at %>"
-      },
-    <% end %>
-  ];
+  // Rows built by ChangeLogsController#index.
+  const rowData = <%= raw json_escape(JSON.generate(@grid_rows)) %>;
 
   const gridOptions = {
     columnDefs: columnDefs,
