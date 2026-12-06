@@ -32,6 +32,7 @@
 
 # Local secrets (DigitalOcean API token, etc.) - never commit
 /.env
+/config/google-service-account.json
 
 # Deploy toolchain gems installed by bin/deploy
 /vendor/deploy-bundle
