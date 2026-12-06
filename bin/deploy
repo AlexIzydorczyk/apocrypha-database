@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Deploy the app to production with Capistrano.
+#
+#   bin/deploy            deploy the main branch from GitHub
+#   bin/deploy check      check the server is ready, without deploying
+#   bin/deploy rollback   switch back to the previous release
+#
+# Needs a current Ruby (on macOS: brew install ruby) and an SSH key that can log in
+# as deploy@159.203.49.186. See "Deploying" in README.md.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Prefer Homebrew's Ruby on macOS (the system Ruby is too old); any Ruby 3.1+ works.
+for dir in /opt/homebrew/opt/ruby/bin /usr/local/opt/ruby/bin; do
+  if [ -x "$dir/ruby" ]; then export PATH="$dir:$PATH"; break; fi
+done
+
+export BUNDLE_GEMFILE="$PWD/Gemfile.deploy"
+export BUNDLE_PATH="$PWD/vendor/deploy-bundle"
+bundle check >/dev/null 2>&1 || bundle install --quiet
+
+case "${1:-deploy}" in
+  deploy)   exec bundle exec cap production deploy ;;
+  check)    exec bundle exec cap production deploy:check ;;
+  rollback) exec bundle exec cap production deploy:rollback ;;
+  *)        exec bundle exec cap production "$@" ;;
+esac

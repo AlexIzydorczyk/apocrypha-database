@@ -29,3 +29,9 @@
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
+
+# Local secrets (DigitalOcean API token, etc.) - never commit
+/.env
+
+# Deploy toolchain gems installed by bin/deploy
+/vendor/deploy-bundle
