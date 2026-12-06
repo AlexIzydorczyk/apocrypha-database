@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   get 'contact', to: 'application#contact'
   get 'research', to: 'application#research'
   get 'editor_menu', to: 'application#index'
+  get 'database_map', to: 'database_map#show'
 
   resources :mailers, only: [] do
     collection do
