@@ -6,6 +6,6 @@ class WritingSystem < ApplicationRecord
 	# id of the "Latin" writing system; names in any other script are shown transliterated.
 	# Comparing ids avoids loading each record's writing system just to check this.
 	def self.latin_id
-		where(name: "Latin").pick(:id)
+		Current.latin_writing_system_id ||= where(name: "Latin").pick(:id)
 	end
 end
