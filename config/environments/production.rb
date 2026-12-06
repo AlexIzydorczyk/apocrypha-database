@@ -64,7 +64,7 @@ Rails.application.configure do
 
   config.action_mailer.perform_caching = false
 
-  config.action_mailer.default_url_options = { host: 'apocrypharius.com' }
+  config.action_mailer.default_url_options = { host: 'apocrypharius.com', protocol: 'https' }
 
   config.action_mailer.perform_caching = false
   config.action_mailer.perform_deliveries = true

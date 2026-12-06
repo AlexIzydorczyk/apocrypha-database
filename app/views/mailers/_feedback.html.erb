@@ -1,4 +1,10 @@
 <%= form_tag(send_feedback_mailers_path, method: 'post', multipart: true, id: 'feedback_form') do %>
+	<%# Spam checks (see MailersController): a field people never see, and when the form was shown. %>
+	<div aria-hidden="true" style="position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden;">
+		<label for="feedback_referral_code">Leave this field empty</label>
+		<%= text_field_tag :referral_code, "", id: "feedback_referral_code", tabindex: "-1", autocomplete: "off" %>
+	</div>
+	<%= hidden_field_tag :form_shown_at, Rails.application.message_verifier(:contact_form).generate(Time.now.to_i), id: nil %>
 	<%= hidden_field_tag :full_name, current_user.try(:full_name) %>
 	<% if user_signed_in? %>
 		<%= hidden_field_tag :email, current_user.try(:email) %>
