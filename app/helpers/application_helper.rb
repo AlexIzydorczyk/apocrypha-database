@@ -1,4 +1,27 @@
 module ApplicationHelper
+	# Long option lists shared by many dialogs on one page. The manuscript and booklist edit pages
+	# render a dialog per content, provenance and bibliography entry, each with the same lists
+	# (every title, person, institution, ...). Each list is built once per page; every dialog then
+	# marks its own selection with with_selected_option.
+	def shared_options(key, &block)
+		@_shared_options ||= {}
+		@_shared_options.fetch(key) { @_shared_options[key] = capture(&block).to_str }
+	end
+
+	# The shared `html` options with the one for `value` selected, written exactly as the original
+	# markup wrote it: Rails' option helpers (style :rails, `selected="selected"` before value) or
+	# the hand-written ERB lists (style :erb, `<option value="1" selected>`).
+	def with_selected_option(html, value, style: :rails)
+		v = ERB::Util.html_escape(value.to_s)
+		if style == :rails
+			# Rails compares as strings, so "" selects an option whose value is "" (nil selects nothing)
+			html = html.gsub(%(<option value="#{v}">), %(<option selected="selected" value="#{v}">)) unless value.nil?
+		elsif !v.empty?
+			html = html.gsub(%(<option value="#{v}" >), %(<option value="#{v}" selected>))
+		end
+		html.html_safe
+	end
+
 	def english_id
 		@_english_language_id ||= Language.find_or_create_by(language_name: 'English', requires_transliteration: false).id
 	end

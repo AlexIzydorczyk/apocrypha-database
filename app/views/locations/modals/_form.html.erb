@@ -18,7 +18,7 @@
 					</div>
 					<div class="col-md-3" v-show="alternative_location">
 						<label>Writing system</label>
-						<%= form.collection_select :city_writing_system_id, WritingSystem.all, :id, :name, {}, {class: "form-control mb-2", "v-model": "city_writing_system_id"} %>
+						<%= form.select :city_writing_system_id, with_selected_option(shared_options(:writing_systems) { options_from_collection_for_select(WritingSystem.all, :id, :name) }, form.object.city_writing_system_id), {}, {class: "form-control mb-2", "v-model": "city_writing_system_id"} %>
 					</div>
 					<div class="col-md-6" v-show="alternative_location">
 						<label>City, town, village, settlement: alternative or local name</label>
@@ -39,7 +39,7 @@
 					</div>
 					<div class="col-md-3" v-show="alternative_diocese">
 						<label>Writing system</label>
-						<%= form.collection_select :diocese_writing_system_id, WritingSystem.all, :id, :name, {}, {class: "form-control mb-2", "v-model": "diocese_writing_system_id"} %>
+						<%= form.select :diocese_writing_system_id, with_selected_option(shared_options(:writing_systems) { options_from_collection_for_select(WritingSystem.all, :id, :name) }, form.object.diocese_writing_system_id), {}, {class: "form-control mb-2", "v-model": "diocese_writing_system_id"} %>
 					</div>
 					<div class="col-md-6" v-show="alternative_diocese">
 						<label>Diocese: alternative or local name</label>
@@ -60,7 +60,7 @@
 					</div>
 					<div class="col-md-3" v-show="alternative_region">
 						<label>Writing system</label>
-						<%= form.collection_select :region_writing_system_id, WritingSystem.all, :id, :name, {}, {class: "form-control mb-2", "v-model": "region_writing_system_id"} %>
+						<%= form.select :region_writing_system_id, with_selected_option(shared_options(:writing_systems) { options_from_collection_for_select(WritingSystem.all, :id, :name) }, form.object.region_writing_system_id), {}, {class: "form-control mb-2", "v-model": "region_writing_system_id"} %>
 					</div>
 					<div class="col-md-6" v-show="alternative_region">
 						<label>Region: alternative or local name</label>
@@ -73,7 +73,7 @@
 				<div class="row">
 					<div class="col-md-12 mb-4">
 						<%= form.label "Country", class: "fw-bolder" %>
-						<%= form.select :country, options_for_select(Location.all.map{ |l| l.country }.uniq, location.country), class: "form-control",  data: { placeholder: "Standard name used in English"} %>
+						<%= form.select :country, with_selected_option(shared_options(:countries) { options_for_select(Location.all.map{ |l| l.country }.uniq) }, location.country), class: "form-control",  data: { placeholder: "Standard name used in English"} %>
 					</div>
 				</div>
 				<%= form.label "Coordinates of location", class: "fw-bolder" %>
