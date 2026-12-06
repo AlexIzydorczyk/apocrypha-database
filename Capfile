@@ -8,7 +8,7 @@ require 'capistrano/rails'
 require 'capistrano/passenger'
 require 'capistrano/rbenv'
 
-require 'rollbar/capistrano3'
+# Rollbar deploy notifications removed 2026-12-06: the Rollbar token was rejected (HTTP 403).
 
 set :rbenv_type, :user
 set :rbenv_ruby, '3.0.3'

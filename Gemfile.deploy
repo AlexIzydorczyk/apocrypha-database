@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+# Deployment toolchain only (Capistrano), used by bin/deploy.
+#
+# Kept separate from the app's Gemfile so deploys can run from any machine with a
+# current Ruby, while the app itself keeps running Ruby 3.0.3 on the server.
+source "https://rubygems.org"
+
+gem "capistrano", "~> 3.19"
+gem "capistrano-rails", "~> 1.6"
+gem "capistrano-passenger", "~> 0.2.1"
+gem "capistrano-rbenv", "~> 2.2"
+
+# net-ssh needs these to log in with ed25519 SSH keys
+gem "ed25519", "~> 1.3"
+gem "bcrypt_pbkdf", "~> 1.1"
