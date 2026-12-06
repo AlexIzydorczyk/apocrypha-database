@@ -46,6 +46,24 @@ module ApplicationHelper
 		text
 	end
 
+	# Friendly names for a kind of record ("Bibliography" / "bibliography item", "Places" / "place"),
+	# the same ones the Database map uses; Rails' own names otherwise.
+	def record_kind(model)
+		label, singular = DatabaseMap::TABLES[model.table_name]
+		{ plural: label || model.model_name.human.pluralize, singular: singular || model.model_name.human.downcase }
+	end
+
+	# A readable name for one record (for page titles, breadcrumbs and linked records).
+	def record_name(record)
+		return "" if record.nil?
+		%i[display_name full_name name title_orig language_name order_name city_region_country email url].each do |method|
+			next unless record.respond_to?(method)
+			value = (record.public_send(method) rescue nil)
+			return strip_tags(value.to_s).squish if value.present?
+		end
+		"#{record_kind(record.class)[:singular].upcase_first} #{record.id}"
+	end
+
 	def english_id
 		@_english_language_id ||= Language.find_or_create_by(language_name: 'English', requires_transliteration: false).id
 	end

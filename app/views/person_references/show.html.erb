@@ -1,9 +1,1 @@
-<p style="color: green"><%= notice %></p>
-
-<%= render @person_reference %>
-
-<div>
-  <%= link_to "Back to person references", person_references_path %>
-
-  <%= button_to "Destroy this person reference", @person_reference, method: :delete %>
-</div>
+<%= render "shared/record_details", record: @person_reference %>

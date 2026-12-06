@@ -1,0 +1,84 @@
+<%#
+  A readable page for one record, used by the record ("show") pages that were plain scaffolding:
+  friendly labels, linked records by name instead of id, rich text shown as formatted text (sanitized),
+  empty fields left out. Usage: render "shared/record_details", record: @thing
+%>
+<%
+  model = record.class
+  kind = record_kind(model)
+  index_path = (polymorphic_path(model) rescue nil)
+  edit_path = (edit_polymorphic_path(record) rescue nil)
+  links = model.reflect_on_all_associations(:belongs_to).reject(&:polymorphic?)
+  conn = ActiveRecord::Base.connection
+  foreign_keys = conn.foreign_keys(model.table_name).to_h { |fk| [fk.column, fk.to_table] }
+  # record_type + record_id style pairs (some declared as polymorphic, some not)
+  type_columns = record.attribute_names.grep(/_type\z/).select { |c| record.has_attribute?(c.sub(/_type\z/, "_id")) }
+  rows = record.attributes.except("id", "created_at", "updated_at", "old_id", "index").filter_map do |column, value|
+    next if type_columns.include?(column)   # shown together with its id
+    pair_type = column.end_with?("_id") ? column.sub(/_id\z/, "_type") : nil
+    shown = if pair_type && type_columns.include?(pair_type) && value.present?
+      klass = record[pair_type].to_s.safe_constantize
+      target = klass.respond_to?(:find_by) ? klass.find_by(id: value) : nil
+      target ? "#{record_kind(klass)[:singular].upcase_first}: #{record_name(target)}" : "#{record[pair_type]} #{value}"
+    elsif column.end_with?("_id") && value.present?
+      # the model's association if there is one, otherwise the database foreign key / table name
+      link = links.find { |a| a.foreign_key.to_s == column }
+      target = (record.public_send(link.name) rescue nil) if link
+      unless target
+        table = foreign_keys[column] || column.delete_suffix("_id").pluralize
+        klass = conn.table_exists?(table) ? table.classify.safe_constantize : nil
+        target = klass.find_by(id: value) if klass.respond_to?(:find_by)
+      end
+      target ? record_name(target) : value
+    elsif value == true || value == false
+      value ? "Yes" : "No"
+    elsif value.respond_to?(:strftime)
+      value.strftime(value.respond_to?(:hour) ? "%-d %B %Y, %H:%M" : "%-d %B %Y")
+    elsif value.is_a?(String) && value.match?(/<[a-z][^>]*>/i)
+      sanitize(value)
+    else
+      value
+    end
+    next if shown.blank?
+    label = pair_type && type_columns.include?(pair_type) ? "Linked record" : model.human_attribute_name(column)
+    [label, shown]
+  end
+%>
+<div class="breadcrumbs">
+  <%= link_to "Home", editor_menu_path %>
+  <i class="far fa-chevron-right"></i>
+  <% if index_path %>
+    <%= link_to kind[:plural], index_path %>
+    <i class="far fa-chevron-right"></i>
+  <% end %>
+  <%= record_name(record) %>
+</div>
+
+<h1><%= kind[:singular].upcase_first %></h1>
+
+<% if rows.any? %>
+  <dl class="row record-details">
+    <% rows.each do |label, value| %>
+      <dt class="col-sm-3"><%= label %></dt>
+      <dd class="col-sm-9"><%= value %></dd>
+    <% end %>
+  </dl>
+<% else %>
+  <p class="text-muted">Nothing has been filled in for this <%= kind[:singular] %> yet.</p>
+<% end %>
+<% if record.respond_to?(:created_at) && record.created_at %>
+  <p class="text-muted small">Created <%= record.created_at.strftime("%-d %B %Y") %><%= ", last updated #{record.updated_at.strftime('%-d %B %Y')}" if record.respond_to?(:updated_at) && record.updated_at %>.</p>
+<% end %>
+
+<div class="d-flex flex-wrap gap-2 mt-4 mb-5">
+  <% if edit_path && current_user&.adm_editor? %>
+    <%= link_to "Edit this #{kind[:singular]}", edit_path, class: "btn btn-action" %>
+  <% end %>
+  <% if index_path %>
+    <%= link_to "Back to #{kind[:plural].downcase}", index_path, class: "btn btn-outline-action" %>
+  <% end %>
+  <% if current_user&.adm_editor? %>
+    <%= button_to "Delete this #{kind[:singular]}", record, method: :delete, class: "btn btn-outline-danger",
+          onclick: "return confirm('Delete this #{kind[:singular]}? This cannot be undone.')" %>
+  <% end %>
+</div>
