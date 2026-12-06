@@ -125,6 +125,33 @@ footer {
   font-weight: 500;
 }
 
+// Phone menu button. Bootstrap only colours it under .navbar-light/.navbar-dark, which this
+// navbar doesn't use, so the icon and border were invisible on the purple bar.
+.navbar .navbar-toggler {
+  color: rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.55);
+  .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.85%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  }
+}
+
+// Phones: less side padding and a slightly smaller logo, so the menu button and logo share one row
+@media (max-width: 767.98px) {
+  .navbar > .container-fluid {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+  .navbar-brand img {
+    height: 52px;
+    width: auto;
+  }
+  // Grid buttons (Expand all rows, Clear filters, ...) ran off the right edge; let them wrap
+  .grid-toolbar {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+}
+
 .btn {
   white-space: nowrap;
 }
@@ -431,6 +458,13 @@ dt.text-end{
     padding: 0;
     font-size: 36px;
     z-index:3;
+  }
+  // Phones: the floral image spans the whole header and covered the big "A"; keep the A in front
+  @media (max-width: 767.98px) {
+    .row {
+      position: relative;
+      z-index: 3;
+    }
   }
 }
 
