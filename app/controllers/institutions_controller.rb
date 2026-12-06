@@ -33,7 +33,6 @@ class InstitutionsController < ApplicationController
       else
         m.update(institution_id: @institution.id)
       end
-      puts m.inspect
     elsif params[:booklet_id].present?
       b = Booklet.find(params[:booklet_id])
       b.update(genesis_institution_id: @institution.id)

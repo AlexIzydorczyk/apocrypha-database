@@ -62,8 +62,6 @@ class ApocryphaController < ApplicationController
 
     if @apocryphon.save
       ChangeLog.create(user_id: current_user.id, record_type: 'Apocryphon', record_id: @apocryphon.id, controller_name: 'apocryphon', action_name: 'create_from_booklist')
-      puts 'from is'.red
-      puts params[:from]
       booklist_reference = BooklistReference.create(record: @apocryphon, booklist_section_id: params[:booklist_section_id])
       redirect_to edit_apocryphon_path(@apocryphon, old_path: params[:from])
     else

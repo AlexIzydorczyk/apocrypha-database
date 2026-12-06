@@ -57,7 +57,6 @@ class TitlesController < ApplicationController
   end
 
   def create_from_content
-    puts params.inspect.red
     @title = Title.new(title_params)
 
     if @title.save

@@ -17,11 +17,6 @@
         </div>
       </div>
     </footer>
-    <% if Rails.env.staging? %>
-      <div class="position-fixed bottom-0 left-0 right-0 alert alert-danger w-100 text-center">
-        Note: This is the staging environment. All changes made will be deleted at 8pm CDT.
-      </div>
-    <% end %>
     <script type="text/javascript">
       <% if notice.present? %>
         window.SnackBar({message: "<%= notice %>"})
