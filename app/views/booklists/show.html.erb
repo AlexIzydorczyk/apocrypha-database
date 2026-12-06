@@ -1,10 +1,20 @@
+<div class="breadcrumbs">
+  <%= link_to "Home", editor_menu_path %>
+  <i class="far fa-chevron-right"></i>
+  <%= link_to 'Booklists', booklists_path %>
+  <i class="far fa-chevron-right"></i>
+  <%= @booklist.display_name %>
+</div>
+
 <p style="color: green"><%= notice %></p>
+
+<h1>Booklist</h1>
 
 <%= render @booklist %>
 
-<div>
-  <%= link_to "Edit this booklist", edit_booklist_path(@booklist) %> |
-  <%= link_to "Back to booklists", booklists_path %>
-
-  <%= button_to "Destroy this booklist", @booklist, method: :delete %>
+<div class="d-flex gap-2 mt-4 mb-5">
+  <% if current_user&.adm_editor? %>
+    <%= link_to "Edit this booklist", edit_booklist_path(@booklist), class: "btn btn-action" %>
+  <% end %>
+  <%= link_to "Back to booklists", booklists_path, class: "btn btn-outline-action" %>
 </div>
