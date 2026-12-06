@@ -99,6 +99,20 @@ footer {
 .bg-blue{
   background-color: var(--blue);
 }
+// -------------- icons (Font Awesome Free 6) -----------
+// The site was built with a Font Awesome Pro kit. These icons are used in the "regular"
+// style, which the free version only has as solid, so show them solid rather than blank.
+.far, .fa-regular {
+  &.fa-chevron-right, &.fa-filter, &.fa-minus, &.fa-pencil, &.fa-ellipsis-h, &.fa-undo,
+  &.fa-sort, &.fa-expand-alt, &.fa-compress-alt, &.fa-cog, &.fa-caret-down, &.fa-caret-right {
+    font-weight: 900;
+  }
+}
+// "arrows-repeat" is Pro-only; use the free "repeat" icon, which looks much the same.
+.fa-arrows-repeat {
+  --fa: "\f363";
+}
+
 // -------------- bootstrap edits -----------
 
 .navbar{
