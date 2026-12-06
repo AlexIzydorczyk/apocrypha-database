@@ -20,6 +20,11 @@ default: &default
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Turn off PostgreSQL's JIT compiler for this app's connections. It spent ~6 seconds
+  # compiling the big /master grid query on every page load, and this app's queries are
+  # far too small to benefit. (Also set on the production database itself, 2026-12-06.)
+  variables:
+    jit: "off"
 
 development:
   <<: *default
