@@ -31,3 +31,9 @@ Rack::Attack.blocklist('fail2ban pentesters') do |req|
     req.path.include?('/webfig/')
   end
 end
+
+# The contact form sends an email to contact@apocrypharius.com; stop one visitor (IP) from
+# sending more than 5 messages an hour.
+Rack::Attack.throttle("contact form per IP", limit: 5, period: 1.hour) do |req|
+  req.ip if req.post? && req.path == "/mailers/send_feedback"
+end

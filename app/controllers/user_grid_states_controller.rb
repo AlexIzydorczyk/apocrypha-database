@@ -1,7 +1,11 @@
 class UserGridStatesController < ApplicationController
 	skip_before_action :authenticate_user!, only: %i[ get ]
+	# Shared views (the View options list) are managed by admins; anyone signed in can save their own grid.
+	before_action :allow_for_admin, only: %i[ sort set_default ]
 
 	def save
+		return head(:forbidden) if params[:state_name].present? && !current_user.admin?
+
 		ugs = UserGridState.find_or_create_by(
 			user: params[:state_name].present? ? nil : current_user,
 			record_type: params[:record_type],
@@ -13,7 +17,10 @@ class UserGridStatesController < ApplicationController
 	end
 
 	def destroy
-		UserGridState.find_by(id: params[:id]).destroy
+		ugs = UserGridState.find(params[:id])
+		return head(:forbidden) unless current_user.admin? || ugs.user_id == current_user.id
+
+		ugs.destroy
 		redirect_to sections_path
 	end
 

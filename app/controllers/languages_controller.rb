@@ -28,10 +28,6 @@ class LanguagesController < ApplicationController
         LanguageReference.create(record: Manuscript.find(params[:record_id]), language: @language)
       elsif params[:record_class] == "Booklist"
         Booklist.find(params[:record_id]).update(language: @language)
-      else
-        r = params[:record_class].constantize.find(params[:record_id])
-        r[params[:record_field_name]] = @language.id
-        r.save
       end
     end
     if request.xhr?

@@ -18,7 +18,6 @@ gem "devise"
 gem "lograge"
 gem "colorize"
 gem "sassc-rails"
-gem "rollbar"
 gem 'rack-attack'
 
 gem 'capistrano', '~> 3.11'

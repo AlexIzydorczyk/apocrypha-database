@@ -22,6 +22,15 @@ class ApplicationController < ActionController::Base
 
 	private
 
+	# Contents can be added to a manuscript or a booklet; their forms send the parent's class name.
+	CONTENT_PARENT_TYPES = %w[Manuscript Booklet].freeze
+
+	def content_parent(type, id)
+		raise ActionController::BadRequest, "unsupported parent type" unless CONTENT_PARENT_TYPES.include?(type)
+		type.constantize.find(id)
+	end
+
+
 	# People grouped by the roles they appear in, for the person pickers in edit forms.
 	# Built on first use: it loads every person several times over, and used to run
 	# before every request from a signed-in user, even on pages that never show it.
