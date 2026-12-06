@@ -1,3 +1,6 @@
+<div class="row mt-4">
+  <div class="col-md-6 offset-md-3">
+
 <h1>Resend confirmation instructions</h1>
 
 <%= form_for(resource, as: resource_name, url: confirmation_path(resource_name), html: { method: :post }) do |f| %>
@@ -8,9 +11,12 @@
     <%= f.email_field :email, autofocus: true, autocomplete: 'email', value: (resource.pending_reconfirmation? ? resource.unconfirmed_email : resource.email), class: 'form-control' %>
   </div>
 
-  <div class="form-group">
-    <%= f.submit "Resend confirmation instructions", class: 'btn btn-primary' %>
+  <div class="form-group my-2">
+    <%= f.submit "Resend confirmation instructions", class: 'btn btn-action' %>
   </div>
 <% end %>
 
 <%= render 'devise/shared/links' %>
+
+  </div>
+</div>

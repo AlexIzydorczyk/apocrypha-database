@@ -219,6 +219,13 @@ h1 .btn-action{
   margin-top: -26px;
   min-width: 150px;
 }
+// Phones: the "New …" button next to a page title sat on top of long titles; put it under the title
+@media (max-width: 767.98px) {
+  h1 .btn-action {
+    float: none;
+    margin-top: .5rem;
+  }
+}
 h2 form .btn-action {
   margin-top: -33px;
 }
@@ -253,6 +260,11 @@ text-decoration: underline;
   font-weight: bold;
 }
 
+// Directly inside a grid .row (booklist excerpts) the boxes took the row's full width plus their
+// own margins, which made the booklist edit page scroll sideways
+.row > .grey-bubble:not([class*="col"]) {
+  width: calc(100% - 24px);
+}
 .grey-bubble{
   background: rgba(245,245,245,0.4);
   border: 1px solid rgba(0, 0, 0, 0.3);
@@ -540,3 +552,17 @@ dt.text-end{
   }
 }
 
+
+// Phones: the contact form's attachment field (signed-in users) was wider than the screen
+@media (max-width: 767.98px) {
+  #feedback_form .d-flex > .form-group { max-width: 100%; min-width: 0; }
+  #feedback_form input[type="file"] { width: 100%; }
+}
+
+// Generic record pages (shared/_record_details)
+.record-details {
+  line-height: 1.5;
+  dt, dd { line-height: 1.5; margin-bottom: .45rem; }
+  dt { font-weight: 600; color: #4b5563; }
+  dd p:last-child { margin-bottom: 0; }
+}

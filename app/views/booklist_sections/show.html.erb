@@ -1,9 +1,1 @@
-<p style="color: green"><%= notice %></p>
-
-<%= render @booklist_section %>
-
-<div>
-  <%= link_to "Back to booklist sections", booklist_sections_path %>
-
-  <%= button_to "Destroy this booklist section", @booklist_section, method: :delete %>
-</div>
+<%= render "shared/record_details", record: @booklist_section %>

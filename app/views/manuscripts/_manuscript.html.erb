@@ -275,4 +275,4 @@
 
 </div>
 
-<p class="mt-5"><small>This records may be cited as "<%= "Ms no #{manuscript.census_no}, " if manuscript.census_no.present? %><%= manuscript.institution.display_name_with_city_country + ", " if manuscript.institution.present? %><%= manuscript.shelfmark %>". <%= "Compiled by #{manuscript.compilers.map(&:full_name).join(', ')}." %> <i>Apocrypharius: Manuscripta apocryphorum antiquae et mediae aetatis</i>. Accessed <%= Date.today.strftime('%e %B, %Y') %>. <%= request.url %></small></p>
+<p class="mt-5"><small>This record may be cited as "<%= "Ms no #{manuscript.census_no}, " if manuscript.census_no.present? %><%= manuscript.institution.display_name_with_city_country + ", " if manuscript.institution.present? %><%= manuscript.shelfmark %>". <%= "Compiled by #{manuscript.compilers.map(&:full_name).join(', ')}." if manuscript.compilers.present? %> <i>Apocrypharius: Manuscripta apocryphorum antiquae et mediae aetatis</i>. Accessed <%= Date.today.strftime('%-d %B, %Y') %>. <%= request.url %></small></p>
