@@ -11,7 +11,7 @@ require 'capistrano/rbenv'
 # Rollbar deploy notifications removed 2026-12-06: the Rollbar token was rejected (HTTP 403).
 
 set :rbenv_type, :user
-set :rbenv_ruby, '3.0.3'
+set :rbenv_ruby, File.read(File.expand_path('.ruby-version', __dir__)).strip
 
 # Load the SCM plugin appropriate to your project:
 #

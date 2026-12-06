@@ -7,7 +7,8 @@
 # server "example.com", user: "deploy", roles: %w{app web}, other_property: :other_value
 # server "db.example.com", user: "deploy", roles: %w{db}
 
-server '159.203.49.186', user: 'deploy', roles: %w{app db web}
+# DEPLOY_HOST lets a deploy target a replacement server before the reserved IP is moved to it.
+server ENV.fetch('DEPLOY_HOST', '159.203.49.186'), user: 'deploy', roles: %w{app db web}
 
 # role-based syntax
 # ==================
