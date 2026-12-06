@@ -6,12 +6,29 @@
   New
 </div>
 
-<h1>Manuscript</h1>
+<h1>New manuscript</h1>
 
-<%= render "form", manuscript: @manuscript %>
+<%# The manuscript form autosaves into an existing record (booklets, contents, provenance and
+    bibliography all attach to it), so a manuscript is created first and then opened in the
+    editor, the same as the "New manuscript" buttons on the grid and the editor menu. %>
+<% if @manuscript.errors.any? %>
+  <div class="alert alert-danger">
+    <p class="mb-1">The manuscript could not be created:</p>
+    <ul class="mb-0">
+      <% @manuscript.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
 
-<br>
+<% if current_user&.adm_editor? %>
+  <p>This creates a new, empty manuscript and opens it for editing.</p>
+  <%= button_to 'Create manuscript', manuscripts_path, class: "btn btn-action", params: { manuscript: { census_no: "" } } %>
+<% else %>
+  <p>Only editors can add manuscripts.</p>
+<% end %>
 
-<div>
+<div class="mt-4">
   <%= link_to "Back to manuscripts", manuscripts_path %>
 </div>
