@@ -10,7 +10,7 @@
 			<div class="modal-body">
 				<label class="mt-3 fw-bolder"><%= reference_type.pluralize.humanize %></label>
 				<select class="form-control" multiple="multiple" name="booklist[<%= reference_type %>_id]" id="booklist_<%= reference_type %>_id" placeholder="Select <%= reference_type %>(s)">
-					<% sort_hash_keys(@grouped_people, [reference_type, 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
+					<% sort_hash_keys(grouped_people, [reference_type, 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
 						<optgroup label="<%= group.to_s.humanize %>">
 							<% people.each do |person| %>
 								<option value="<%= person.id %>"><%= person.full_name %></option>
