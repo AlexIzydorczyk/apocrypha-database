@@ -120,122 +120,17 @@
     // ] },
   ];
 
-  const rowData = [
-    <% @query.each do |row| %>
-        { 
-          section:{
-            section_name: `<%= row['section_name'].try(:html_safe) %>`,
-            section_number: "<%= row['section_number'] %>",
-            pages_folios_incipit: `<%= row['section_pages_folios_incipit'].try(:html_safe) %>`,
-            incipit_orig: `<%= row['section_incipit_orig'].try(:html_safe) %>`,
-            incipit_orig_transliteration: `<%= row['section_incipit_orig_transliteration'].try(:html_safe) %>`,
-            incipit_translation: `<%= row['section_incipit_orig_translation'].try(:html_safe) %>`,
-            pages_folios_explicit: `<%= row['section_pages_folios_explicit'].try(:html_safe) %>`,
-            explicit_orig: `<%= row['section_explicit_orig'].try(:html_safe) %>`,
-            explicitorig_transliteration: `<%= row['section_explicitorig_transliteration'].try(:html_safe) %>`,
-            explicit_translation: `<%= row['section_explicit_translation'].try(:html_safe) %>`,
-          },
-          text: {
-            text_pages_folios: `<%= row['text_text_pages_folios_to'].try(:html_safe) %>`,
-            decoration: `<%= row['text_decoration'].try(:html_safe) %>`,
-            title_folios_pages: `<%= row['text_title_pages_folios'].try(:html_safe) %>`,
-            manuscript_title_orig: `<%= row['text_manuscript_title_orig'].try(:html_safe) %>`,
-            manuscript_title_orig_transliteration: `<%= row['text_manuscript_title_orig_transliteration'].try(:html_safe) %>`,
-            manuscript_title_translation: `<%= row['text_manuscript_title_translation'].try(:html_safe) %>`,
-            pages_folios_colophon: `<%= row['text_colophon_pages_folios_to'].try(:html_safe) %>`,
-            colophon_orig: `<%= row['text_colophon_orig'].try(:html_safe) %>`,
-            colophon_transliteration: `<%= row['text_colophon_transliteration'].try(:html_safe) %>`,
-            colophon_translation: `<%= row['text_colophon_translation'].try(:html_safe) %>`,
-            notes: `<%= row['text_notes'].try(:html_safe) %>`,
-            version: `<%= row['text_version'].try(:html_safe) %>`,
-            extent: `<%= row['text_extent'].try(:html_safe) %>`,
-            languages: `<%= row['text_language'].try(:html_safe) %>`,
-            date_from: `<%= row['text_date_from'].try(:html_safe) %>`,
-            date_to: `<%= row['text_date_to'].try(:html_safe) %>`,
-            specific_date: "<%= row['text_specific_date'] %>",
-            no_columns: "<%= row['text_no_columns'] %>",
-            scribes: `<%= row['text_scribes'].try(:html_safe) %>`,
-            script: `<%= row['text_script'].try(:html_safe) %>`,
-            notes_on_scribe: `<%= row['text_notes_on_scribe'].try(:html_safe) %>`,
-          },
-          content: {
-            sequence_no: "<%= row['content_sequence_no'] %>",
-            content_item: `<%= row['content_item'].try(:html_safe) %>`,
-            apocryphal: "<%= row['content_apocryphal'] %>",
-          },
-          apocryphon: {
-            main_english_title: `<%= row['apocryphon_main_english_title'].try(:html_safe) %>`,
-            other_english_titles: `<%= row['apocryphon_other_english_titles'].try(:html_safe) %>`,
-            main_latin_title: `<%= row['apocryphon_main_latin_title'].try(:html_safe) %>`,
-            other_latin_titles: `<%= row['apocryphon_other_latin_titles'].try(:html_safe) %>`,
-            all_english_titles: `<%= row['apocryphon_all_english_titles'].try(:html_safe) %>`,
-            all_latin_titles: `<%= row['apocryphon_all_latin_titles'].try(:html_safe) %>`,
-            e_clavis_link: `<%= row['apocryphon_e_clavis_link'].try(:html_safe) %>`,
-          },
-          booklet: {
-            booklet_no: `<%= row['booklet_no'].try(:html_safe) %>`,
-            pages_folios_from: `<%= row['booklet_pages_folios_from'].try(:html_safe) %>`,
-            pages_folios_to: `<%= row['booklet_pages_folios_to'].try(:html_safe) %>`,
-            date_from: `<%= row['booklet_date_from'].try(:html_safe) %>`,
-            date_to: `<%= row['booklet_date_to'].try(:html_safe) %>`,
-            specific_date: `<%= row['booklet_specific_date'].try(:html_safe) %>`,
-            content_type: `<%= row['booklet_content_type'].try(:html_safe) %>`,
-          },
-          manuscript: {
-            show_link: "<%= row['manuscript_show_link'] %>",
-            identifier: "<%= row['manuscript_reproduction_online'] %>",
-            reproduction_online: `<%= row['manuscript_reproduction_online'].try(:html_safe) %>`,
-            census_no: "<%= row['manuscript_census_no'] %>",
-            status: "<%= row['manuscript_status'] %>",
-            institution_name: `<%= row['manuscript_institution_name'].try(:html_safe) %>`,
-            institution_name_alternative: "<%= row['manuscript_institution_name_alternative'] %>",
-            institution_city: `<%= row['manuscript_institution_city'].try(:html_safe) %>`,
-            institution_city_alt: `<%= row['manuscript_institution_city_alt'].try(:html_safe) %>`,
-            institution_city_concat: `<%= row['manuscript_institution_city_concat'].try(:html_safe) %>`,
-            institution_region: `<%= row['manuscript_institution_region'].try(:html_safe) %>`,
-            institution_region_alt: `<%= row['manuscript_institution_region_alt'].try(:html_safe) %>`,
-            institution_region_concat: `<%= row['manuscript_institution_region_concat'].try(:html_safe) %>`,
-            institution_country: `<%= row['manuscript_institution_country'].try(:html_safe) %>`,
-            institution_diocese: `<%= row['manuscript_institution_diocese'].try(:html_safe) %>`,
-            institution_diocese_alt: `<%= row['manuscript_institution_diocese_alt'].try(:html_safe) %>`,
-            institution_diocese_concat: `<%= row['manuscript_institution_diocese_concat'].try(:html_safe) %>`,
-            shelfmark: "<%= row['manuscript_shelfmark'] %>",
-            old_shelfmark: "<%= row['manuscript_old_shelfmark']  %>",
-            material: "<%= row['manuscript_material']  %>",
-            dimensions: "<%= row['manuscript_dimensions'] %>",
-            leaf_page_no: "<%= row['manuscript_leaf_page_no'] %>",
-            date_from: "<%= row['manuscript_date_from']  %>",
-            date_to: "<%= row['manuscript_date_to']  %>",
-            specific_date: "<%= row['manuscript_specific_date'] %>",
-            content_type: `<%= row['manuscript_content_type'].try(:html_safe) %>`,
-            notes: `<%= row['manuscript_notes'].try(:html_safe) %>`,
-            languages: `<%= row['manuscript_languages'].try(:html_safe) %>`,
-            manuscript_urls: `<%= row['manuscript_urls'].try(:html_safe) %>`,
-            identification: `<%= row['manuscript_identification'].try(:html_safe) %>`,
-          },
-          genesis: {
-            institution_name: "<%= row['genesis_institution_name'] %>",
-            institution_name_alt: "<%= row['genesis_institution_name_alt'] %>",
-            institution_name_concat: `<%= row['genesis_institution_name_concat'].try(:html_safe) %>`,
-            religious_order_name: "<%= row['genesis_religious_order_name'] %>",
-            religious_order_abbrev: "<%= row['genesis_religious_order_abbrev'] %>",
-            city: "<%= row['genesis_location_city'] %>",
-            city_alt: "<%= row['genesis_location_city_alt'] %>",
-            city_concat: `<%= row['genesis_location_city_concat'].try(:html_safe) %>`,
-            region: "<%= row['genesis_location_region'] %>",
-            region_alt: "<%= row['genesis_location_region_alt'] %>",
-            region_concat: `<%= row['genesis_location_region_concat'].try(:html_safe) %>`,
-            country: "<%= row['genesis_location_diocese'] %>",
-            diocese: "<%= row['genesis_location_diocese_alt'] %>",
-            diocese_alt: "<%= row['genesis_location_diocese_concat'] %>",
-            diocese_concat: `<%= row['genesis_location_country'].try(:html_safe) %>`,
-            origin_notes: `<%= row['genesis_origin_notes'].try(:html_safe) %>`,
-            ownerships: `<%= row['ownerships'].try(:html_safe) %>`,
-            full_description: `<%= row['genesis_full_description'].try(:html_safe) %>`
-          }
-        },
-    <% end %>
-  ];
+  // Rows arrive as arrays of values built by PostgreSQL (SectionsController#master_grid_json_sql)
+  // and are rebuilt here into the nested objects the grid expects: row[group][field].
+  const rowLayout = <%= raw json_escape(SectionsController::MASTER_GRID_LAYOUT.to_json) %>;
+  const rowData = <%= raw @grid_rows_json %>.map(function (values) {
+    const row = {};
+    rowLayout.forEach(function (groupAndField, i) {
+      const group = groupAndField[0];
+      (row[group] = row[group] || {})[groupAndField[1]] = values[i];
+    });
+    return row;
+  });
 
   const gridOptions = {
     columnDefs: columnDefs,

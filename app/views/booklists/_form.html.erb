@@ -7,7 +7,7 @@
 			<%= form.label :library_owner_id, "Person", style: "display: block" %>
 			<div class="d-flex">
 				<select class="form-control" name="booklist[library_owner_id]" id="booklist_library_owner_id" placeholder="Select person">
-					<% sort_hash_keys(@grouped_people, ['owner', 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
+					<% sort_hash_keys(grouped_people, ['owner', 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
 						<option></option>
 						<optgroup label="<%= group.to_s.humanize %>">
 							<% people.each do |person| %>
@@ -77,7 +77,7 @@
 				<label style="display: block;">Author(s)</label>
 				<div class="d-flex">
 					<select class="form-control" multiple="multiple" name="author_reference[id][]" id="author_reference_id" placeholder="Select author(s)">
-						<% sort_hash_keys(@grouped_people, ['author', 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
+						<% sort_hash_keys(grouped_people, ['author', 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
 							<optgroup label="<%= group.to_s.humanize %>">
 								<% people.each do |person| %>
 									<option value="<%= person.id %>" <%= 'selected' if booklist.authors.map(&:id).include?(person.id) %>><%= person.full_name %></option>

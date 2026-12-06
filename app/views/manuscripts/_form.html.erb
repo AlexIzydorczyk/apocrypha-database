@@ -242,7 +242,7 @@
 				<%= r.label :id, "Correspondent", style: "display: block" %>
 				<div class="d-flex">
 					<select class="form-control" multiple="multiple" name="correspondent_reference[id][]" id="correspondent_reference_id" placeholder="Select contributor">
-						<% sort_hash_keys(@grouped_people, ['correspondent', 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
+						<% sort_hash_keys(grouped_people, ['correspondent', 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
 							<optgroup label="<%= group.to_s.humanize %>">
 								<% people.each do |person| %>
 									<option value="<%= person.id %>" <%= 'selected' if manuscript.correspondents.map(&:id).include?(person.id) %>><%= person.full_name %></option>
@@ -261,7 +261,7 @@
 				<%= r.label :id, "Transcriptions by", style: "display: block" %>
 				<div class="d-flex">
 					<select class="form-control" multiple="multiple" name="transcriber_reference[id][]" id="transcriber_reference_id" placeholder="Select contributor">
-						<% sort_hash_keys(@grouped_people, ['transcriber', 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
+						<% sort_hash_keys(grouped_people, ['transcriber', 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
 							<optgroup label="<%= group.to_s.humanize %>">
 								<% people.each do |person| %>
 									<option value="<%= person.id %>" <%= 'selected' if manuscript.transcribers.map(&:id).include?(person.id) %>><%= person.full_name %></option>
@@ -280,7 +280,7 @@
 				<%= r.label :id, "Compiled by", style: "display: block" %>
 				<div class="d-flex">
 					<select class="form-control" multiple="multiple" name="compiler_reference[id][]" id="compiler_reference_id" placeholder="Select contributor">
-						<% sort_hash_keys(@grouped_people, ['compiler', 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
+						<% sort_hash_keys(grouped_people, ['compiler', 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
 							<optgroup label="<%= group.to_s.humanize %>">
 								<% people.each do |person| %>
 									<option value="<%= person.id %>" <%= 'selected' if manuscript.compilers.map(&:id).include?(person.id) %>><%= person.full_name %></option>

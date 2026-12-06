@@ -143,7 +143,7 @@ class ModernSource < ApplicationRecord
 
   def title language, orig, translit, transla, show_quotes=false, italics=false
     s = ""
-    not_latin = self.writing_system.present? && self.writing_system != WritingSystem.find_by(name: "Latin")
+    not_latin = self.writing_system_id.present? && self.writing_system_id != WritingSystem.latin_id
     title = not_latin ? translit : orig
     if title.present?
       s += '"' if show_quotes

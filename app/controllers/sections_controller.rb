@@ -13,7 +13,7 @@ class SectionsController < ApplicationController
     @initial_filter = ugs.try(:filters).try(:to_json).try(:html_safe)
     @initial_title = ugs.try(:state_name)
 
-    @query = ActiveRecord::Base.connection.execute("
+    master_sql = "
 
 SELECT DISTINCT
 
@@ -181,10 +181,16 @@ LEFT JOIN manuscript_urls reproduction_urls ON reproduction_urls.url_type = 'rep
 LEFT JOIN manuscript_urls database_urls ON database_urls.url_type = 'database' AND manuscripts.id = database_urls.manuscript_id
 LEFT JOIN institutions repository ON manuscripts.institution_id = repository.id
 LEFT JOIN locations repository_location ON repository.location_id = repository_location.id
-LEFT JOIN institutions genesis_institution ON CASE WHEN booklets.id is null THEN manuscripts.genesis_institution_id = genesis_institution.id ELSE booklets.genesis_institution_id = genesis_institution.id END
-LEFT JOIN religious_orders genesis_religious_order ON CASE WHEN booklets.id is null THEN manuscripts.genesis_religious_order_id = genesis_religious_order.id ELSE booklets.genesis_religious_order_id = genesis_religious_order.id END
-LEFT JOIN locations genesis_location ON CASE WHEN booklets.id is null THEN manuscripts.genesis_location_id = genesis_location.id ELSE booklets.genesis_location_id = genesis_location.id END
-LEFT JOIN ownerships provenance ON CASE WHEN booklets.id is null THEN manuscripts.id = provenance.manuscript_id ELSE booklets.id = provenance.booklet_id END
+LEFT JOIN institutions genesis_institution ON genesis_institution.id = (CASE WHEN booklets.id IS NULL THEN manuscripts.genesis_institution_id ELSE booklets.genesis_institution_id END)
+LEFT JOIN religious_orders genesis_religious_order ON genesis_religious_order.id = (CASE WHEN booklets.id IS NULL THEN manuscripts.genesis_religious_order_id ELSE booklets.genesis_religious_order_id END)
+LEFT JOIN locations genesis_location ON genesis_location.id = (CASE WHEN booklets.id IS NULL THEN manuscripts.genesis_location_id ELSE booklets.genesis_location_id END)
+LEFT JOIN (
+  -- each ownership keyed by what it belongs to, so it can be matched with a single equality (fast hash join)
+  SELECT 'manuscript' AS owner_type, ownerships.manuscript_id AS owner_id, ownerships.* FROM ownerships WHERE ownerships.manuscript_id IS NOT NULL
+  UNION ALL
+  SELECT 'booklet' AS owner_type, ownerships.booklet_id AS owner_id, ownerships.* FROM ownerships WHERE ownerships.booklet_id IS NOT NULL
+) provenance ON provenance.owner_type = (CASE WHEN booklets.id IS NULL THEN 'manuscript' ELSE 'booklet' END)
+            AND provenance.owner_id = (CASE WHEN booklets.id IS NULL THEN manuscripts.id ELSE booklets.id END)
 LEFT JOIN people provenance_person ON provenance.person_id = provenance_person.id
 LEFT JOIN institutions provenance_institution ON provenance.institution_id = provenance_institution.id
 LEFT JOIN religious_orders provenance_religious_order ON provenance.religious_order_id = provenance_religious_order.id
@@ -216,9 +222,10 @@ repository.id,
 genesis_institution.id,
 genesis_religious_order.id,
 text_language.id,
-genesis_location.id;
+genesis_location.id
 
-")
+"
+    @grid_rows_json = ActiveRecord::Base.connection.select_value(master_grid_json_sql(master_sql))
 
   end
 
@@ -264,6 +271,158 @@ genesis_location.id;
   end
 
   private
+  # Columns of the master grid, grouped the way the grid's JavaScript expects:
+  # grid field => [query column, how the value was written into the page].
+  # :raw values may contain markup such as <i> and are passed through as-is;
+  # :html values are HTML-escaped. Generated from the previous ERB template so the
+  # grid receives exactly the same values as before.
+  MASTER_GRID_FIELDS = {
+    section: {
+      section_name: ["section_name", :raw],
+      section_number: ["section_number", :html],
+      pages_folios_incipit: ["section_pages_folios_incipit", :raw],
+      incipit_orig: ["section_incipit_orig", :raw],
+      incipit_orig_transliteration: ["section_incipit_orig_transliteration", :raw],
+      incipit_translation: ["section_incipit_orig_translation", :raw],
+      pages_folios_explicit: ["section_pages_folios_explicit", :raw],
+      explicit_orig: ["section_explicit_orig", :raw],
+      explicitorig_transliteration: ["section_explicitorig_transliteration", :raw],
+      explicit_translation: ["section_explicit_translation", :raw],
+    },
+    text: {
+      text_pages_folios: ["text_text_pages_folios_to", :raw],
+      decoration: ["text_decoration", :raw],
+      title_folios_pages: ["text_title_pages_folios", :raw],
+      manuscript_title_orig: ["text_manuscript_title_orig", :raw],
+      manuscript_title_orig_transliteration: ["text_manuscript_title_orig_transliteration", :raw],
+      manuscript_title_translation: ["text_manuscript_title_translation", :raw],
+      pages_folios_colophon: ["text_colophon_pages_folios_to", :raw],
+      colophon_orig: ["text_colophon_orig", :raw],
+      colophon_transliteration: ["text_colophon_transliteration", :raw],
+      colophon_translation: ["text_colophon_translation", :raw],
+      notes: ["text_notes", :raw],
+      version: ["text_version", :raw],
+      extent: ["text_extent", :raw],
+      languages: ["text_language", :raw],
+      date_from: ["text_date_from", :raw],
+      date_to: ["text_date_to", :raw],
+      specific_date: ["text_specific_date", :html],
+      no_columns: ["text_no_columns", :html],
+      scribes: ["text_scribes", :raw],
+      script: ["text_script", :raw],
+      notes_on_scribe: ["text_notes_on_scribe", :raw],
+    },
+    content: {
+      sequence_no: ["content_sequence_no", :html],
+      content_item: ["content_item", :raw],
+      apocryphal: ["content_apocryphal", :html],
+    },
+    apocryphon: {
+      main_english_title: ["apocryphon_main_english_title", :raw],
+      other_english_titles: ["apocryphon_other_english_titles", :raw],
+      main_latin_title: ["apocryphon_main_latin_title", :raw],
+      other_latin_titles: ["apocryphon_other_latin_titles", :raw],
+      all_english_titles: ["apocryphon_all_english_titles", :raw],
+      all_latin_titles: ["apocryphon_all_latin_titles", :raw],
+      e_clavis_link: ["apocryphon_e_clavis_link", :raw],
+    },
+    booklet: {
+      booklet_no: ["booklet_no", :raw],
+      pages_folios_from: ["booklet_pages_folios_from", :raw],
+      pages_folios_to: ["booklet_pages_folios_to", :raw],
+      date_from: ["booklet_date_from", :raw],
+      date_to: ["booklet_date_to", :raw],
+      specific_date: ["booklet_specific_date", :raw],
+      content_type: ["booklet_content_type", :raw],
+    },
+    manuscript: {
+      show_link: ["manuscript_show_link", :html],
+      identifier: ["manuscript_reproduction_online", :html],
+      reproduction_online: ["manuscript_reproduction_online", :raw],
+      census_no: ["manuscript_census_no", :html],
+      status: ["manuscript_status", :html],
+      institution_name: ["manuscript_institution_name", :raw],
+      institution_name_alternative: ["manuscript_institution_name_alternative", :html],
+      institution_city: ["manuscript_institution_city", :raw],
+      institution_city_alt: ["manuscript_institution_city_alt", :raw],
+      institution_city_concat: ["manuscript_institution_city_concat", :raw],
+      institution_region: ["manuscript_institution_region", :raw],
+      institution_region_alt: ["manuscript_institution_region_alt", :raw],
+      institution_region_concat: ["manuscript_institution_region_concat", :raw],
+      institution_country: ["manuscript_institution_country", :raw],
+      institution_diocese: ["manuscript_institution_diocese", :raw],
+      institution_diocese_alt: ["manuscript_institution_diocese_alt", :raw],
+      institution_diocese_concat: ["manuscript_institution_diocese_concat", :raw],
+      shelfmark: ["manuscript_shelfmark", :html],
+      old_shelfmark: ["manuscript_old_shelfmark", :html],
+      material: ["manuscript_material", :html],
+      dimensions: ["manuscript_dimensions", :html],
+      leaf_page_no: ["manuscript_leaf_page_no", :html],
+      date_from: ["manuscript_date_from", :html],
+      date_to: ["manuscript_date_to", :html],
+      specific_date: ["manuscript_specific_date", :html],
+      content_type: ["manuscript_content_type", :raw],
+      notes: ["manuscript_notes", :raw],
+      languages: ["manuscript_languages", :raw],
+      manuscript_urls: ["manuscript_urls", :raw],
+      identification: ["manuscript_identification", :raw],
+    },
+    genesis: {
+      institution_name: ["genesis_institution_name", :html],
+      institution_name_alt: ["genesis_institution_name_alt", :html],
+      institution_name_concat: ["genesis_institution_name_concat", :raw],
+      religious_order_name: ["genesis_religious_order_name", :html],
+      religious_order_abbrev: ["genesis_religious_order_abbrev", :html],
+      city: ["genesis_location_city", :html],
+      city_alt: ["genesis_location_city_alt", :html],
+      city_concat: ["genesis_location_city_concat", :raw],
+      region: ["genesis_location_region", :html],
+      region_alt: ["genesis_location_region_alt", :html],
+      region_concat: ["genesis_location_region_concat", :raw],
+      country: ["genesis_location_diocese", :html],
+      diocese: ["genesis_location_diocese_alt", :html],
+      diocese_alt: ["genesis_location_diocese_concat", :html],
+      diocese_concat: ["genesis_location_country", :raw],
+      origin_notes: ["genesis_origin_notes", :raw],
+      ownerships: ["ownerships", :raw],
+      full_description: ["genesis_full_description", :raw],
+    },
+  }.freeze
+
+    # The grid fields in row order, as [group, field] pairs. Rows are sent as plain
+    # arrays of values and rebuilt into row[group][field] objects in the browser, so the
+    # 96 field names are sent once instead of on every row (about 3.4x less data).
+    MASTER_GRID_LAYOUT = MASTER_GRID_FIELDS.flat_map { |group, fields| fields.keys.map { |field| [group, field] } }.freeze
+
+    # Builds the grid rows as one JSON array of arrays inside PostgreSQL, which is far
+    # faster than building ~3,000 rows x 96 fields in Ruby or ERB. Every column named in
+    # MASTER_GRID_FIELDS must exist in the master query. Values are escaped exactly as
+    # the previous template did, and <, >, & and U+2028/U+2029 are escaped so the JSON
+    # can sit safely inside a <script> tag.
+    def master_grid_json_sql(query)
+      conn = ActiveRecord::Base.connection
+      values = MASTER_GRID_FIELDS.flat_map do |_group, fields|
+        fields.map do |_field, (column, escaping)|
+          c = "g.#{conn.quote_column_name(column)}::text"
+          if escaping == :html
+            "CASE WHEN #{c} ~ '[&<>\"'']' THEN replace(replace(replace(replace(replace(#{c}, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;') ELSE coalesce(#{c}, '') END"
+          else # :raw values used to sit in JS template literals, which turn \r\n into \n
+            "CASE WHEN strpos(#{c}, E'\\r') > 0 THEN replace(replace(#{c}, E'\\r\\n', E'\\n'), E'\\r', E'\\n') ELSE coalesce(#{c}, '') END"
+          end
+        end
+      end
+      <<~SQL
+        WITH grid AS (
+          SELECT coalesce(json_agg(json_build_array(#{values.join(', ')}) ORDER BY ord), '[]')::text AS rows
+          FROM (SELECT q.*, row_number() OVER () AS ord FROM (#{query}) q) g
+        )
+        SELECT CASE WHEN strpos(rows, U&'\\2028') > 0 OR strpos(rows, U&'\\2029') > 0
+                    THEN replace(replace(replace(replace(replace(rows, '<', '\\u003c'), '>', '\\u003e'), '&', '\\u0026'), U&'\\2028', '\\u2028'), U&'\\2029', '\\u2029')
+                    ELSE replace(replace(replace(rows, '<', '\\u003c'), '>', '\\u003e'), '&', '\\u0026') END
+        FROM grid
+      SQL
+    end
+
     def set_section
       @section = Section.find(params[:id])
     end

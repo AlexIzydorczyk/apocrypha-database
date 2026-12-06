@@ -24,8 +24,10 @@
   <%= render 'layouts/grid_save_state_js', record_type: "Manuscript" %>
 <% end %>
 
+<% if user_signed_in? && current_user.adm_editor? %>
 <% manuscripts.each do |manuscript| %>
   <%= button_to "Delete", manuscript_path(manuscript), method: :delete, class: "d-none", id: 'delete_'+manuscript.id.to_s %>
+<% end %>
 <% end %>
 
 <script type="text/javascript" charset="utf-8">
@@ -193,7 +195,7 @@
       specific_date: "<%= manuscript.specific_date.html_safe %>",
       content_type: `<%= manuscript.content_type.html_safe %>`,
       notes: `<%= manuscript.notes.html_safe  %>`,
-      languages: <%= manuscript.languages.pluck(:language_name).to_json.html_safe %>,
+      languages: <%= manuscript.languages.map(&:language_name).to_json.html_safe %>,
       links: { show: "<%= manuscript_path(manuscript) %>", edit: "<%= edit_manuscript_path(manuscript) %>", delete_btn: 'delete_<%= manuscript.id %>' }
     },
     <% end %>
