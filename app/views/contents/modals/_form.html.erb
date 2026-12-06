@@ -13,14 +13,17 @@
 						<%= form.label :author_id, "Author", style: "display: block" %>
 						<div class="d-flex">
 							<select class="form-control" name="content[author_id]" id="content_author_id" placeholder="Select author">
+								<% author_options = shared_options(:content_authors) do %>
 								<% sort_hash_keys(grouped_people, ['author', 'multiple_roles', 'no_role_assigned']).each do |group, people| %>
 									<option></option>
 									<optgroup label="<%= group.to_s.humanize %>">
 										<% people.each do |person| %>
-											<option value="<%= person.id %>" <%= 'selected' if content.author_id == person.id %>><%= person.full_name %></option>
+											<option value="<%= person.id %>" ><%= person.full_name %></option>
 										<% end %>
 									</optgroup>
 								<% end %>
+								<% end %>
+								<%= with_selected_option(author_options, content.author_id, style: :erb) %>
 							</select>
 							<button type="button" id="content<%= ('-' + content.id.to_s) if content.id.present? %>-new-person-btn" class="btn btn-outline-action ms-4" @click="openSubModal('#content<%= ('-' + content.id.to_s) if content.id.present? %>-new-person-btn', '#content<%= ('-' + content.id.to_s) if content.id.present? %>-person-modal')" data-backdrop="static" data-keyboard="false">New</button>
 						</div>
@@ -30,17 +33,20 @@
 						<%= form.label :title_id, "Title", style: "display: block" %>
 						<div class="d-flex">
 							<select class="form-control" name="content[title_id]" id="content_title_id" placeholder="Select title">
+								<% title_options = shared_options(:content_titles) do %>
 								<option></option>
 								<optgroup label="Apocryphal">
 									<%  Title.where(id: Apocryphon.all.map{ |a| a.main_latin_title_id.present? ? a.main_latin_title_id : (a.main_english_title_id.present? ? a.main_english_title_id : nil )}.compact).order('title_orig').each do |at| %>
-										<option value="<%= at.id %>" <%= 'selected' if content.title_id == at.id %>><%= at.title_orig %></option>
+										<option value="<%= at.id %>" ><%= at.title_orig %></option>
 									<% end %>
 								</optgroup>
 								<optgroup label="Non-Apocryphal">
 									<%  Title.where(apocryphon_id: nil).order('title_orig').all.each do |nt| %>
-										<option value="<%= nt.id %>" <%= 'selected' if content.title_id == nt.id %>><%= nt.title_orig %></option>
+										<option value="<%= nt.id %>" ><%= nt.title_orig %></option>
 									<% end %>
 								</optgroup>
+								<% end %>
+								<%= with_selected_option(title_options, content.title_id, style: :erb) %>
 							</select>
 							<button type="button" class="btn btn-outline-action ms-4" id="new_title" onclick="saveForm($('#addContentModal<%= content.try(:id) %> form'), $('#addContentModal<%= content.try(:id) %> #content_content_id'))">New</button>
 						</div>

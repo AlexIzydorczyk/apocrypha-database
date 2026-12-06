@@ -19,7 +19,7 @@
 					</div>
 					<div class="col-md-3" v-show="alternative_name">
 						<label>Writing system</label>
-						<%= form.collection_select :writing_system_id, WritingSystem.all, :id, :name, {}, {class: "form-control mb-2", "v-model": "writing_system_id"} %>
+						<%= form.select :writing_system_id, with_selected_option(shared_options(:writing_systems) { options_from_collection_for_select(WritingSystem.all, :id, :name) }, form.object.writing_system_id), {}, {class: "form-control mb-2", "v-model": "writing_system_id"} %>
 					</div>
 					<div class="col-md-6" v-show="alternative_name">
 						<label>Alternative institution name</label>
@@ -33,7 +33,7 @@
 				<div class="row">
 					<div class="form-group col-md-12 mb-2">
 						<div class="d-flex">
-							<%= form.collection_select :location_id, Location.all, :id, :city_region_country, {include_blank: true}, {class: "form-control", placeholder: "Select location"} %>
+							<%= form.select :location_id, with_selected_option(shared_options(:locations) { options_from_collection_for_select(Location.all, :id, :city_region_country) }, form.object.location_id), {include_blank: true}, {class: "form-control", placeholder: "Select location"} %>
 							<button type="button" id="instiution<%= ('-' + institution.id.to_s) if institution.id.present? %>-location-btn" class="btn btn-outline-action ms-4" @click="openSubModal('#modal-instiution<%= ('-' + institution.id.to_s) if institution.id.present? %>-location-btn', '#modal-institution-<%= depth.to_s + '-' + ( institution.id.present? ? (institution.id.to_s + '-') : '') %>location-modal')" data-backdrop="static" data-keyboard="false">New</button>	
 						</div>
 					</div>
@@ -42,7 +42,7 @@
 					<div class="form-group col-12 mb-2">
 						<%= form.label :religious_order_id, "Religious Order", style: "display: block", class: " fw-bolder" %>
 						<div class="d-flex">
-							<%= form.collection_select :religious_order_id, ReligiousOrder.all, :id, :order_name, {selected: institution.religious_order_id, include_blank: true}, {class: "form-control", placeholder: "Select a religious order"} %>
+							<%= form.select :religious_order_id, with_selected_option(shared_options(:religious_orders) { options_from_collection_for_select(ReligiousOrder.all, :id, :order_name) }, institution.religious_order_id), {include_blank: true}, {class: "form-control", placeholder: "Select a religious order"} %>
 							<button type="button" id="institution<%= ('-' + institution.id.to_s) if institution.id.present? %>-new-religious-order-btn" class="btn btn-outline-action ms-4" @click="openSubModal('#institution<%= ('-' + institution.id.to_s) if institution.id.present? %>-new-religious-order-btn', '#<%= 'gen-' if defined?(genesis) && genesis %>institution-<%= depth.to_s + '-' + ( institution.id.present? ? (institution.id.to_s + '-') : '') %>new-religious-order-modal')" data-backdrop="static" data-keyboard="false">New</button>
 						</div>
 					</div>
