@@ -1,27 +1,15 @@
-<%= form_with(model: language) do |form| %>
-  <% if language.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(language.errors.count, "error") %> prohibited this language from being saved:</h2>
-
-      <ul>
-        <% language.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
+<%# A language's own edit page %>
+<%= form_with(model: language, id: "record-form") do |form| %>
+  <%= render "shared/form_errors", record: language %>
+  <div class="row">
+    <div class="col-12 col-md-6 mb-3">
+      <%= form.label :language_name, "Language name", class: "form-label" %>
+      <%= form.text_field :language_name, class: "form-control", required: true %>
     </div>
-  <% end %>
-<div class="row">
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :language_name, style: "display: block" %>
-	    <%= form.text_field :language_name, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-        <%= form.label :requires_transliteration, style: "display: block" %>
-      <%= form.check_box :requires_transliteration %>
-    </div>
-</div>
-  <div>
-    <%= form.submit "Submit", class: "btn btn-action mt-2" %>
   </div>
+  <div class="form-check mb-3">
+    <%= form.check_box :requires_transliteration, class: "form-check-input" %>
+    <%= form.label :requires_transliteration, "Texts in this language need a transliteration", class: "form-check-label" %>
+  </div>
+  <%= render "shared/form_actions", form: form %>
 <% end %>
-	

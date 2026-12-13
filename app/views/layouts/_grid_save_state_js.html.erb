@@ -1,5 +1,7 @@
 <script type="text/javascript">
 
+// a saved configuration keeps its own column widths (fitGridColumns in additional.js)
+var hasSavedGridState = <%= @initial_state.present? %>;
 var default_state_id = <%= UserGridState.where(record_type: record_type, is_default: true).first.try(:id) || "null" %>;
 
 $(function() {

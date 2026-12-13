@@ -9,31 +9,34 @@
 	<% if user_signed_in? %>
 		<%= hidden_field_tag :email, current_user.try(:email) %>
 	<% else %>
-		<label>Your email:</label>
-		<%= text_field_tag :email, "", class: "form-control-wl form-control mb-3" %>
+		<div class="mb-3">
+			<label class="form-label" for="email">Your email</label>
+			<%= email_field_tag :email, "", class: "form-control", autocomplete: "email", required: true %>
+		</div>
 	<% end %>
  	<% unless current_page?(contact_path) %>
  		<div class="form-group">Message sent from page: <strong><%= request.path %></strong></div>
  	<% end %>
  	<input type="hidden" name="request_path" value="<%= request.path %>">
- 	<div class="form-group mb-4">
-	 	<label>Your message:</label>
-	  	<%= text_area_tag "description", "", class: 'form-control form-control-wl', onkeyup: 'textAreaAdjust(this)', style: "height: 250px; overflow:hidden;" %>
+ 	<div class="mb-3">
+	 	<label class="form-label" for="description">Your message</label>
+	  	<%= text_area_tag "description", "", class: "form-control", rows: 7, oninput: "textAreaAdjust(this)", required: true %>
  	</div>
- 	<div class="d-flex justify-content-between flex-wrap">
- 		<% if user_signed_in? %>
-	 		<div class="form-group">
-				<!-- <label style="font-weight: 500; padding-bottom:15px;">Attach a screenshot or file if it may help you explain your message.</label> -->
-				<span><%= file_field_tag "attachment" %></span>
-		 	</div>
-	 	<% end %>
-	 	<%= submit_tag "Send", class: "btn btn-action ms-auto" %>
+ 	<% if user_signed_in? %>
+ 		<div class="mb-3">
+			<label class="form-label" for="attachment">Attach a screenshot or file <span class="text-muted">(optional)</span></label>
+			<%= file_field_tag "attachment", class: "form-control" %>
+	 	</div>
+ 	<% end %>
+ 	<div class="d-flex justify-content-end">
+	 	<%= submit_tag "Send message", class: "btn btn-action" %>
  	</div>
 <% end %>
 
 <script type="text/javascript">
+	// the message box grows with the text
 	function textAreaAdjust(element) {
-	  element.style.height = "227px";
-	  element.style.height = (25+element.scrollHeight)+"px";
+	  element.style.height = "auto";
+	  element.style.height = (element.scrollHeight + 2) + "px";
 	}
 </script>

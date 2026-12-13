@@ -16,7 +16,7 @@
 
 <script type="text/javascript" charset="utf-8">
 
-  const defaultColDef = {editable: true , sortable: true, filter: true,  resizable: true};
+  const defaultColDef = {editable: <%= user_signed_in? && current_user.adm_editor? %>, sortable: true, filter: true,  resizable: true};
 
   const columnDefs = [
     { headerName: "No.", field: "apocryphon_no", comparator: numberSort },
@@ -32,7 +32,7 @@
       { headerName: "BHL", field: "bhl_no" },
       { headerName: "BHG", field: "bhg_no" },
       { headerName: "e-Clavis", field: "e_clavis_no", comparator: numberSort },
-      { headerName: "Link to e-Clavis", field: "e_clavis_link", hide: true},
+      { headerName: "Link to e-Clavis", field: "e_clavis_link", hide: true, cellRenderer: linkIconRenderer, cellRendererParams: { label: "e-Clavis entry", text: "e-Clavis" } },
     ]},
     { headerName: "Notes", hide: true, editable: false, field: "notes" },
     { headerName: "Actions", field: "links", <% if current_user.present? && current_user.adm_editor? %>pinned: "right",<% end %> editable: false, cellRenderer: function(links) {

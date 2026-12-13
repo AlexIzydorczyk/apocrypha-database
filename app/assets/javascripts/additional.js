@@ -259,20 +259,99 @@ function accentFreeText(text) {
 //   comparator, e.g. numberSort, keep it)
 // - the "Filter grid" box and the column text filters ignore accents (the box's text goes
 //   through withoutAccents in each grid's onFilterTextBoxChanged)
+// - the grids' "edit" / "delete" / "display" text buttons are drawn as icon buttons
+// - when the grid is ready, automatically sized columns stop at 320px and stretch to fill
+//   any empty space (fitGridColumns)
 function gridSetup(options) {
   var defaults = options.defaultColDef = options.defaultColDef || {};
   if (!defaults.comparator) defaults.comparator = textCompare;
   if (!defaults.getQuickFilterText) {
     defaults.getQuickFilterText = function (params) { return withoutAccents(params.value); };
   }
+  // the grids' rows carry some text HTML-escaped ("Ge&#39;ez"); show it as text ("Ge'ez")
+  if (!defaults.valueFormatter) defaults.valueFormatter = escapedTextFormatter;
   (function eachColumn(defs) {
     (defs || []).forEach(function (def) {
       if (def.children) eachColumn(def.children);
-      else addAccentFreeFilter(def, defaults);
+      else {
+        addAccentFreeFilter(def, defaults);
+        if (typeof def.cellRenderer === 'function') def.cellRenderer = withIconButtons(def.cellRenderer);
+      }
     });
   })(options.columnDefs);
   if (options.autoGroupColumnDef) addAccentFreeFilter(options.autoGroupColumnDef, {});
+  var firstDataRendered = options.onFirstDataRendered;
+  options.onFirstDataRendered = function (event) {
+    if (firstDataRendered) firstDataRendered.call(this, event);
+    setTimeout(function () { fitGridColumns(options); }, 0);
+  };
   return options;
+}
+
+// Cell text that arrived HTML-escaped, shown as the characters it stands for. Anything without
+// an entity is left to AG Grid as before (null means "show the value itself").
+var entityDecoder = document.createElement('textarea');
+function escapedTextFormatter(params) {
+  var value = params.value;
+  if (typeof value !== 'string' || value.indexOf('&') < 0) return null;
+  entityDecoder.innerHTML = value;
+  return entityDecoder.value;
+}
+
+// ---- row action buttons as icons ----
+var ACTION_ICONS = {
+  edit: ['fa-pen', 'Edit'],
+  delete: ['fa-trash-can', 'Delete'],
+  display: ['fa-eye', 'Show'],
+};
+function iconButtons(html) {
+  return html.replace(/<(a|button)\b([^>]*?)class='btn btn-outline-(secondary|danger|primary) btn-sm'([^>]*)>\s*(edit|Edit|delete|display)\s*<\/\1>/g, function (match, tag, before, kind, after, word) {
+    var icon = ACTION_ICONS[word.toLowerCase()];
+    return "<" + tag + before + "class='btn btn-outline-" + kind + " btn-sm icon-btn'" + after + " title='" + icon[1] + "' aria-label='" + icon[1] + "'>" +
+      "<i class='fa-solid " + icon[0] + "' aria-hidden='true'></i></" + tag + ">";
+  });
+}
+function withIconButtons(renderer) {
+  return function (params) {
+    var html = renderer.apply(this, arguments);
+    return typeof html === 'string' ? iconButtons(html) : html;
+  };
+}
+
+// Column widths after the first rows are drawn: the grids size their columns to the text shown,
+// which made long names very wide and pushed other columns off screen. Cap those at 320px (they
+// can still be dragged wider) and, when the columns don't fill the grid, stretch them to fit.
+// Pinned columns (Actions) keep their width. A saved grid configuration keeps its own widths.
+function fitGridColumns(options) {
+  var colApi = options.columnApi, api = options.api;
+  if (!colApi || !api || window.hasSavedGridState) return;
+  var columns = colApi.getAllDisplayedColumns();
+  var unpinned = columns.filter(function (c) { return !c.isPinned(); });
+  unpinned.forEach(function (c) { if (c.getActualWidth() > 320) colApi.setColumnWidth(c, 320); });
+  var range = api.getHorizontalPixelRange();
+  var visible = range ? range.right - range.left : 0;
+  var used = unpinned.reduce(function (sum, c) { return sum + c.getActualWidth(); }, 0);
+  if (visible && used < visible) {
+    var pinned = columns.filter(function (c) { return c.isPinned(); }).map(function (c) {
+      return { key: c.getColId(), minWidth: c.getActualWidth(), maxWidth: c.getActualWidth() };
+    });
+    api.sizeColumnsToFit({ columnLimits: pinned });
+  }
+}
+
+// A web address in a grid cell shown as a small link icon (the address shows on hover).
+// cellRendererParams: { label: 'VIAF record', urlFor: function (value) { return url } }
+function linkIconRenderer(params) {
+  var value = params.value == null ? '' : String(params.value).trim();
+  if (!value) return '';
+  var url = params.urlFor ? params.urlFor(value) : value;
+  if (!url || !/^https?:\/\//i.test(url)) return value;
+  var a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'cell-link-icon';
+  a.title = url; a.setAttribute('aria-label', (params.label || 'Open link') + ' (opens in a new tab)');
+  a.innerHTML = "<i class='fa-solid fa-arrow-up-right-from-square' aria-hidden='true'></i>";
+  if (params.text) a.insertAdjacentText('beforeend', ' ' + params.text);
+  return a.outerHTML;
 }
 
 function addAccentFreeFilter(column, defaults) {

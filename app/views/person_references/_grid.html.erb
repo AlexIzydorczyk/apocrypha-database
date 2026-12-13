@@ -2,7 +2,7 @@
 
 <script type="text/javascript" charset="utf-8">
 
-  const defaultColDef = {editable: true , sortable: true, filter: true,  resizable: true};
+  const defaultColDef = {editable: <%= user_signed_in? && current_user.adm_editor? %>, sortable: true, filter: true,  resizable: true};
 
   const columnDefs = [
     { headerName: "Id", field: "id", editable: false},//cellRenderer: 'agGroupCellRenderer'

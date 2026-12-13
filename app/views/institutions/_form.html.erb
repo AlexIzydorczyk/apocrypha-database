@@ -1,15 +1,6 @@
 <%# The institution's own edit/new page: the same fields as the institution dialogs. %>
 <%= form_with(model: institution, id: "institution-page-form") do |form| %>
-  <% if institution.errors.any? %>
-    <div class="alert alert-danger">
-      <p class="mb-1"><%= pluralize(institution.errors.count, "problem") %> stopped this institution from being saved:</p>
-      <ul class="mb-0">
-        <% institution.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
+  <%= render "shared/form_errors", record: institution %>
 
   <div class="row">
     <div class="form-group col-md-6 mb-3">
@@ -42,7 +33,7 @@
     </div>
   </div>
 
-  <%= form.submit "Save", class: "btn btn-action" %>
+  <%= render "shared/form_actions", form: form %>
 <% end %>
 
 <script type="text/javascript">

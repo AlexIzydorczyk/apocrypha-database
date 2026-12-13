@@ -6,15 +6,16 @@
 
   <body>
     <%= render '/layouts/navbar' %>
-    <main class="<%= 'container-fluid ms-0 my-2 px-3 pb-5 mb-5' unless controller_name == 'application' %>" style="min-height: calc(100vh - 54px - 107px);">
+    <main class="<%= 'container-fluid ms-0 my-2 px-3 pb-5 mb-5' unless controller_name == 'application' %>" style="min-height: calc(100vh - 107px - 47px);">
       <%= yield %>
     </main>
     <footer>
-      <div class="containter">
-        <div class="row">
-          <div class="col text-start">Apocrypharius.com</div>
-          <div class="col text-end"><a href="/ApocryphariusPrivacyPolicy.pdf" target="_blank" style="color: var(--grey);">Privacy Policy</a> | <a href="/ApocryphariusTOS.pdf" target="_blank" style="color: var(--grey);">Terms of Service</a></div>
-        </div>
+      <div class="footer-inner">
+        <span class="footer-name">Apocrypharius</span>
+        <nav aria-label="Legal">
+          <a href="/ApocryphariusPrivacyPolicy.pdf" target="_blank" rel="noopener">Privacy Policy</a>
+          <a href="/ApocryphariusTOS.pdf" target="_blank" rel="noopener">Terms of Service</a>
+        </nav>
       </div>
     </footer>
     <script type="text/javascript">

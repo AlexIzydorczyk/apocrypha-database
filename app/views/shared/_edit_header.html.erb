@@ -1,0 +1,24 @@
+<%# Breadcrumbs and title for a record's edit page: Home > People > Name > Edit %>
+<%
+  kind = record_kind(record.class)
+  index_path = (polymorphic_path(record.class) rescue nil)
+  show_path = (polymorphic_path(record) rescue nil) if record.persisted?
+  # only link to the record's page if it has one (people don't)
+  show_path = nil if show_path && !(Rails.application.routes.recognize_path(show_path, method: :get) rescue false)
+%>
+<div class="breadcrumbs">
+  <%= link_to "Home", editor_menu_path %>
+  <i class="far fa-chevron-right"></i>
+  <% if index_path %>
+    <%= link_to kind[:plural], return_path || index_path %>
+    <i class="far fa-chevron-right"></i>
+  <% end %>
+  <% if record.persisted? %>
+    <%= show_path ? link_to(record_name(record), show_path) : record_name(record) %>
+    <i class="far fa-chevron-right"></i>
+    Edit
+  <% else %>
+    New
+  <% end %>
+</div>
+<h1><%= record.persisted? ? "Edit #{kind[:singular]}" : "New #{kind[:singular]}" %></h1>

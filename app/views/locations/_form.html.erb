@@ -1,69 +1,46 @@
-
-
-<%= form_with(model: location) do |form| %>
-  <% if location.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(location.errors.count, "error") %> prohibited this location from being saved:</h2>
-
-      <ul>
-        <% location.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
+<%# A place's own edit page: the same fields as the place dialog. %>
+<%= form_with(model: location, id: "record-form") do |form| %>
+  <%= render "shared/form_errors", record: location %>
+  <% [["city", "City, town, village, settlement", "city_translilteration"], ["diocese", "Diocese", "diocese_transliteration"], ["region", "Region", "region_transliteration"]].each do |field, title, translit| %>
+    <h2 class="form-section"><%= title %></h2>
+    <div class="row">
+      <div class="col-12 col-md-4 mb-3">
+        <%= form.label field, "Standard name (English)", class: "form-label" %>
+        <%= form.text_field field, class: "form-control" %>
+      </div>
+      <div class="col-12 col-md-4 mb-3">
+        <%= form.label "#{field}_alt", "Alternative or local name", class: "form-label" %>
+        <%= form.text_field "#{field}_alt", class: "form-control" %>
+      </div>
+      <div class="col-6 col-md-2 mb-3">
+        <%= form.label "#{field}_writing_system_id", "Writing system", class: "form-label" %>
+        <%= form.collection_select "#{field}_writing_system_id", WritingSystem.all, :id, :name, { include_blank: true }, { class: "form-select" } %>
+      </div>
+      <div class="col-6 col-md-2 mb-3">
+        <%= form.label translit, "Transliteration", class: "form-label" %>
+        <%= form.text_field translit, class: "form-control" %>
+      </div>
     </div>
   <% end %>
-<div class="row">
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :country, style: "display: block" %>
-	    <%= form.text_field :country, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :city_alt, style: "display: block" %>
-	    <%= form.text_field :city_alt, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :city, style: "display: block" %>
-	    <%= form.text_field :city, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :city_translilteration, style: "display: block" %>
-	    <%= form.text_field :city_translilteration, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :region_alt, style: "display: block" %>
-	    <%= form.text_field :region_alt, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :region, style: "display: block" %>
-	    <%= form.text_field :region, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :region_transliteration, style: "display: block" %>
-	    <%= form.text_field :region_transliteration, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :diocese_alt, style: "display: block" %>
-	    <%= form.text_field :diocese_alt, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :diocese, style: "display: block" %>
-	    <%= form.text_field :diocese, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :diocese_transliteration, style: "display: block" %>
-	    <%= form.text_field :diocese_transliteration, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :longitude, style: "display: block" %>
-	    <%= form.number_field :longitude, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :latitude, style: "display: block" %>
-	    <%= form.number_field :latitude, class: "form-control" %>
-		</div>
-</div>
-  <div>
-    <%= form.submit "Submit", class: "btn btn-action mt-2" %>
+  <h2 class="form-section">Country and coordinates</h2>
+  <div class="row">
+    <div class="col-12 col-md-4 mb-3">
+      <%= form.label :country, class: "form-label" %>
+      <%= form.text_field :country, class: "form-control", list: "known-countries" %>
+      <datalist id="known-countries">
+        <% Location.where.not(country: "").group(:country).alphabetical_order(:country).pluck(:country).each do |country| %>
+          <option value="<%= country %>">
+        <% end %>
+      </datalist>
+    </div>
+    <div class="col-6 col-md-2 mb-3">
+      <%= form.label :latitude, class: "form-label" %>
+      <%= form.number_field :latitude, class: "form-control" %>
+    </div>
+    <div class="col-6 col-md-2 mb-3">
+      <%= form.label :longitude, class: "form-label" %>
+      <%= form.number_field :longitude, class: "form-control" %>
+    </div>
   </div>
+  <%= render "shared/form_actions", form: form %>
 <% end %>
-	

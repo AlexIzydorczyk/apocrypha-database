@@ -4,7 +4,7 @@
   Manuscripts
 </div>
 
-<h1>Manuscripts<%= button_to 'New manuscript', manuscripts_path, class: "btn btn-action", params: { manuscript: { census_no: "" } } %></h1>
+<h1>Manuscripts<%= button_to 'New manuscript', manuscripts_path, class: "btn btn-action btn-new", params: { manuscript: { census_no: "" } } if current_user&.adm_editor? %></h1>
 
 <i>System contains <%= @manuscripts.count %> manuscripts</i>
 

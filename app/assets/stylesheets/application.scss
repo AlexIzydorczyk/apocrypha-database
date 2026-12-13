@@ -16,7 +16,11 @@
 }
 
 :root {
-  --orange: #DE3838;
+  // The site's red ("Madder"), used for buttons, links and highlights. Was #DE3838, which was
+  // too bright next to the purple and below the 4.5:1 contrast minimum for text.
+  --orange: #B5424A;
+  --orange-hover: #9C3840;
+  --orange-rgb: 181, 66, 74;
   --faded-orange: #9F492D15;
   --background-grey: #F9F9F9;
   --modal-background: #EBEBEB;
@@ -76,11 +80,26 @@ body {
   background-color: var(--background-grey);
 }
 
+// links in the site's red (Bootstrap's default was blue)
+a { color: var(--orange); }
+a:hover { color: var(--orange-hover); }
+
 footer {
-  padding: 15px;
   background-color: var(--footer-black);
-  color: var(--grey);
-  text-align: center;
+  color: rgba(235, 228, 219, .75);
+  font-size: 13px;
+  padding: 14px 24px;
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 24px;
+  }
+  .footer-name { font-weight: 600; color: var(--grey); letter-spacing: .01em; }
+  nav { display: flex; gap: 18px; }
+  a { color: rgba(235, 228, 219, .75); text-decoration: none; }
+  a:hover, a:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 }
 
 // -------------- colors -----------
@@ -183,12 +202,9 @@ footer {
   .modal-footer {
     border-bottom-right-radius: 12px;
     border-bottom-left-radius: 12px;
-    height: 100px;
-    padding-left: 30px;
-    padding-right: 30px;
-    .btn {
-      height: 50px;
-    }
+    padding: 14px 30px;
+    gap: 8px;
+    .btn { margin: 0; }
   }
   .modal-header {
     border-top-right-radius: 12px;
@@ -212,12 +228,20 @@ footer {
 h2 .btn-action{
   float: right;
   margin-top: -5px;
-  min-width: 150px;
 }
 h1 .btn-action{
   float: right;
-  margin-top: -26px;
-  min-width: 150px;
+  margin-top: -20px;
+  font-size: 14px;
+  line-height: 20px;
+  padding: 5px 14px;
+}
+h1 .btn-action.btn-new::before {
+  content: "\2b";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 12px;
+  margin-right: 7px;
 }
 // Phones: the "New …" button next to a page title sat on top of long titles; put it under the title
 @media (max-width: 767.98px) {
@@ -290,32 +314,62 @@ text-decoration: underline;
   border: 1px solid rgba(0, 0, 0, 0.3);
 }
 
+// Buttons: the site's red, compact and flat. Hover darkens the red; outline buttons get a tint.
+.btn-action, .btn-outline-action {
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  padding: 7px 14px;
+  transition: background-color .15s, color .15s, border-color .15s, box-shadow .15s;
+  &:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(var(--orange-rgb), .25); }
+}
 .btn-action{
   background: var(--orange);
-  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-  border-radius: 4px;
+  border: 1px solid var(--orange);
   color: white;
-  font-size: 16px;
-  line-height: 21px;
-  &:hover{
-    background: white;
-    border-color: var(--orange);
-    color: var(--orange);
+  box-shadow: 0 1px 2px rgba(40, 39, 46, .16);
+  &:hover, &:active, &.active{
+    background: var(--orange-hover);
+    border-color: var(--orange-hover);
+    color: white;
   }
 }
-
 .btn-outline-action{
   color: var(--orange);
-  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--orange);
-  border-radius: 4px;
+  border: 1px solid rgba(var(--orange-rgb), .5);
   background: white;
-  font-size: 16px;
-  line-height: 21px;
-  &:hover, &.active {
-    color: white;
-    background: var(--orange);
+  &:hover, &:active, &.active {
+    color: var(--orange-hover);
+    border-color: var(--orange);
+    background: rgba(var(--orange-rgb), .07);
   }
+}
+.btn-sm.btn-action, .btn-sm.btn-outline-action {
+  font-size: 13px;
+  line-height: 18px;
+  padding: 5px 10px;
+  i { font-size: 12px; margin-right: 2px; }
+}
+.btn-lg.btn-action, .btn-lg.btn-outline-action {
+  font-size: 16px;
+  line-height: 22px;
+  padding: 10px 20px;
+}
+// the other Bootstrap buttons used here (record pages, older pages): same shape
+.btn-outline-secondary, .btn-outline-danger, .btn-outline-primary, .btn-outline-success {
+  border-radius: 6px;
+}
+// "New …" buttons on the older list pages were Bootstrap green
+.btn-outline-success {
+  color: var(--orange);
+  border-color: rgba(var(--orange-rgb), .5);
+  &:hover, &:active { color: var(--orange-hover); background: rgba(var(--orange-rgb), .07); border-color: var(--orange); }
+}
+.btn-outline-danger {
+  color: var(--orange);
+  border-color: rgba(var(--orange-rgb), .5);
+  &:hover, &:active { color: white; background: var(--orange); border-color: var(--orange); }
 }
 
 
@@ -417,9 +471,10 @@ trix-editor {
   padding: calc(0.375rem - 1px) 0.75rem calc(0.375rem - 4px);
 }
 
+// grouped rows (Research pages): warm grey
 .ag-theme-alpine .ag-row.ag-row-odd, .ag-theme-alpine .ag-row.ag-row-even{
   &.ag-row-group{
-    background-color: #f0f0f0;
+    background-color: #F5F2EE;
   }
 }
 
@@ -458,6 +513,10 @@ dt, dd, dl {
 dt.text-end{
   color: grey;
   font-weight: normal
+}
+// Phones: the manuscript page's labels sit above their values, so align them left
+@media (max-width: 575.98px) {
+  dt.text-end { text-align: left !important; margin-top: .5rem; }
 }
 
 .btn-group:not(.user_signed_in){
@@ -553,10 +612,35 @@ dt.text-end{
 }
 
 
-// Phones: the contact form's attachment field (signed-in users) was wider than the screen
+// Edit pages (shared/_form_actions): a short note above a row of fields
+.form-hint { font-family: Inter; font-size: 13px; color: #6b6878; margin: -.25rem 0 .4rem; }
+
+// Contact page: text beside a white card holding the form
+.contact-page {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 3rem;
+  h1.static-page { margin-bottom: 1rem; padding-bottom: 0; }
+  p { line-height: 1.7; color: #3b3a42; }
+}
+.contact-card {
+  background: #fff;
+  border: 1px solid #E5E0D8;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(40, 39, 46, .06);
+  .form-label { font-weight: 500; font-size: 14px; margin-bottom: .35rem; }
+  textarea { min-height: 170px; overflow: hidden; }
+  // the file picker's button in the site's style
+  input[type="file"]::file-selector-button {
+    background: #fff; color: var(--orange); border: 0; border-right: 1px solid #DCD6CD;
+    font-weight: 500; padding: .375rem .75rem; margin: -.375rem .75rem -.375rem -.75rem;
+  }
+  .form-control:hover:not(:disabled):not([readonly])::file-selector-button { background: rgba(var(--orange-rgb), .07); }
+}
 @media (max-width: 767.98px) {
-  #feedback_form .d-flex > .form-group { max-width: 100%; min-width: 0; }
-  #feedback_form input[type="file"] { width: 100%; }
+  .contact-page { padding: 1.25rem 1rem 2rem; }
+  .contact-card { padding: 1rem; }
 }
 
 // Generic record pages (shared/_record_details)
@@ -576,13 +660,95 @@ dt.text-end{
   margin-bottom: .375rem;
 }
 
-// Grid "Period from" / "Period to" filters (PeriodFilter in additional.js)
-.period-filter {
-  padding: .5rem;
-  min-width: 13rem;
-}
 
 // Manuscript edit page: on phones each link's name and address stack
 @media (max-width: 767.98px) {
   .link-row > [class*="col"] { flex: 0 0 100%; max-width: 100%; margin-bottom: .375rem; }
 }
+
+// -------------- data grids (AG Grid) -----------
+// Dense rows, a lavender header and the site's colours instead of AG Grid's blue.
+// AG Grid adds its own theme CSS after this file, so these rules use a doubled class to win.
+.ag-theme-alpine.ag-theme-alpine {
+  --ag-grid-size: 4px;
+  --ag-row-height: 26px;
+  --ag-header-height: 30px;
+  --ag-list-item-height: 22px;
+  --ag-font-size: 11.5px;                 // rows draw 1px larger: 12.5px
+  --ag-cell-horizontal-padding: 8px;
+  --ag-icon-size: 14px;
+  --ag-font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ag-foreground-color: #28272E;
+  --ag-secondary-foreground-color: #5b5866;
+  --ag-header-background-color: #F0EDF7;
+  --ag-header-foreground-color: #2F2760;
+  --ag-header-column-resize-handle-color: rgba(61, 50, 117, .22);
+  --ag-control-panel-background-color: #FAF8F6;
+  --ag-subheader-background-color: #F5F2EE;
+  --ag-odd-row-background-color: #FCFBFA;
+  --ag-row-hover-color: rgba(61, 50, 117, .06);
+  --ag-column-hover-color: rgba(61, 50, 117, .04);
+  --ag-selected-row-background-color: rgba(61, 50, 117, .12);
+  --ag-range-selection-border-color: #3D3275;
+  --ag-range-selection-background-color: rgba(61, 50, 117, .10);
+  --ag-alpine-active-color: #3D3275;
+  --ag-checkbox-checked-color: #3D3275;
+  --ag-input-focus-border-color: rgba(61, 50, 117, .45);
+  --ag-selected-tab-underline-color: #3D3275;
+  --ag-border-color: #DCD6CD;
+  --ag-secondary-border-color: #ECE7E0;
+  --ag-row-border-color: #EFEBE5;
+  --ag-border-radius: 6px;
+  --ag-card-shadow: 0 4px 16px rgba(40, 39, 46, .12);
+
+  .ag-root-wrapper { border-radius: 8px; }
+  .ag-header { border-bottom: 2px solid rgba(61, 50, 117, .7); }
+  .ag-header-row-column-group { background: #E7E3F2; }
+  .ag-header .ag-icon { color: rgba(61, 50, 117, .7); }
+  .ag-header-cell-text { font-weight: 600; }
+  // column groups ("Repository", "Manuscript") as small purple capitals
+  .ag-header-group-cell-label, .ag-header-group-text {
+    color: var(--purple); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; font-size: 11px;
+  }
+  a { color: var(--purple); text-decoration-color: rgba(61, 50, 117, .35); text-underline-offset: 2px; }
+  a:hover { color: var(--orange); }
+  // wrapped text (Research pages): normal line spacing
+  .ag-cell-wrap-text, .ag-row-group .ag-cell-wrapper.ag-cell-wrap-text { line-height: 1.4; padding-top: 4px; padding-bottom: 4px; }
+
+  // buttons inside cells: small and flat
+  .ag-cell .btn-sm { font-size: 11.5px; line-height: 1; padding: .25rem .45rem; border-radius: 5px; box-shadow: none; vertical-align: middle; }
+  .ag-cell .btn-outline-secondary { color: #4a4757; border-color: #D3CDC4; background: #fff; }
+  .ag-cell .btn-outline-secondary:hover { color: var(--purple); border-color: var(--purple); background: rgba(61, 50, 117, .06); }
+  // edit / delete / display as icons (gridSetup in additional.js turns the text buttons into these)
+  .ag-cell .btn-sm.icon-btn {
+    width: 24px; height: 22px; padding: 0; border: 1px solid transparent; background: transparent; border-radius: 5px;
+    font-size: 11.5px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .ag-cell .btn-outline-secondary.icon-btn, .ag-cell .btn-outline-primary.icon-btn { color: #6A6676; }
+  .ag-cell .btn-outline-secondary.icon-btn:hover, .ag-cell .btn-outline-primary.icon-btn:hover { color: var(--purple); background: rgba(61, 50, 117, .09); border-color: rgba(61, 50, 117, .2); }
+  .ag-cell .btn-outline-danger.icon-btn { color: var(--orange); }
+  .ag-cell .btn-outline-danger.icon-btn:hover { color: var(--orange-hover); background: rgba(var(--orange-rgb), .09); border-color: rgba(var(--orange-rgb), .25); }
+  .ag-cell :not(.btn-group) > .btn.icon-btn + .btn { margin-left: 2px; }
+  // a web address shown as a link icon (VIAF, e-Clavis)
+  .cell-link-icon { color: var(--purple); text-decoration: none; padding: 0 4px; }
+  .cell-link-icon:hover { color: var(--orange); }
+}
+// small pencil / swap buttons beside ids in the editors' grids
+.ag-theme-alpine.ag-theme-alpine .ag-cell .btn-sm.float-end { padding: .15rem .35rem; margin-left: 2px; }
+
+// grid toolbars: search box with an icon, buttons on one 30px line
+.grid-toolbar { gap: 6px; align-items: center !important; }
+.grid-toolbar .btn-sm { margin-left: 0 !important; margin-right: 0 !important; }
+.grid-toolbar .btn-sm:first-of-type { margin-left: auto !important; }
+#filter-text-box {
+  height: 30px; font-size: 13.5px; border-radius: 6px; border-color: #DCD6CD; padding-left: 32px; min-width: 240px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235b5866' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px center;
+  &:focus { border-color: rgba(61, 50, 117, .5); box-shadow: 0 0 0 3px rgba(61, 50, 117, .12); }
+}
+#options .btn-sm { margin: 0 6px 6px 0 !important; }
+@media (max-width: 767.98px) {
+  #filter-text-box { min-width: 0; flex: 1 1 100%; }
+}
+
+// "Period from / to" filter (PeriodFilter in additional.js)
+.period-filter { padding: .5rem; min-width: 13rem; }

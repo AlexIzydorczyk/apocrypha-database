@@ -46,7 +46,7 @@ class LanguagesController < ApplicationController
       if request.xhr?
         render :json => {id: @language.id}  
       else
-        redirect_to languages_url, notice: "Language was successfully updated."
+        redirect_to return_path || languages_url, notice: "Language saved."
       end
     else
       render :edit, status: :unprocessable_entity
