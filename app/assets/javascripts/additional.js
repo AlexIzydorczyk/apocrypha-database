@@ -294,8 +294,48 @@ var entityDecoder = document.createElement('textarea');
 function escapedTextFormatter(params) {
   var value = params.value;
   if (typeof value !== 'string' || value.indexOf('&') < 0) return null;
-  entityDecoder.innerHTML = value;
+  return decodeEntities(value);
+}
+function decodeEntities(text) {
+  entityDecoder.innerHTML = text == null ? '' : String(text);
   return entityDecoder.value;
+}
+
+// ---- yes/no columns as checkboxes ----
+// The rows carry "true" / "false". Editors tick or untick the box, which changes the value like
+// any other edit (the grid's onCellValueChanged saves it); everyone else sees a tick for yes.
+// The column filter lists Yes / No.
+//   { headerName: "Italicized?", field: "italicized", ...checkboxColumn(isEditor) }
+function checkboxColumn(canEdit) {
+  return {
+    editable: false,
+    cellRenderer: checkboxRenderer,
+    cellRendererParams: { canEdit: canEdit },
+    filter: 'agSetColumnFilter',
+    filterParams: { valueFormatter: function (params) { return isTrue(params.value) ? 'Yes' : 'No'; } },
+    valueFormatter: function (params) { return isTrue(params.value) ? 'Yes' : 'No'; },
+    getQuickFilterText: function () { return ''; },
+  };
+}
+function isTrue(value) {
+  return value === true || value === 'true';
+}
+function checkboxRenderer(params) {
+  if (!params.data) return '';
+  var checked = isTrue(params.value), label = params.colDef.headerName;
+  if (!params.canEdit) {
+    return checked ? "<i class='fa-solid fa-check grid-check-icon' title='Yes' aria-label='Yes'></i>" : '';
+  }
+  var box = document.createElement('input');
+  box.type = 'checkbox';
+  box.className = 'form-check-input grid-check';
+  box.checked = checked;
+  box.title = label;
+  box.setAttribute('aria-label', label);
+  box.addEventListener('change', function () {
+    params.node.setDataValue(params.column.getColId(), box.checked ? 'true' : 'false');
+  });
+  return box;
 }
 
 // ---- row action buttons as icons ----

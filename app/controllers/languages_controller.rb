@@ -5,6 +5,7 @@ class LanguagesController < ApplicationController
 
   def index
     @languages = Language.all
+    @language_usage = Language.usage
     @initial_state = current_user.user_grid_states.find_by(record_type: "Language").try(:state).try(:to_json).try(:html_safe)
     @initial_filter = current_user.user_grid_states.find_by(record_type: "Language").try(:filters).try(:to_json).try(:html_safe)
   end
@@ -53,10 +54,18 @@ class LanguagesController < ApplicationController
     end
   end
 
+  # A language that records still use isn't deleted (the database would refuse anyway): the
+  # editor is told where it is used instead.
   def destroy
+    used_in = @language.usage_text
+    if used_in.present?
+      return redirect_to languages_url, alert: "#{@language.language_name} was not deleted: it is used in #{used_in}."
+    end
     @language.destroy
     ChangeLog.create(user_id: current_user.id, record_type: 'Language', record_id: @language.id, controller_name: 'language', action_name: 'destroy')
-    redirect_to languages_url, notice: "Language was successfully destroyed."
+    redirect_to languages_url, notice: "#{@language.language_name} deleted."
+  rescue ActiveRecord::InvalidForeignKey
+    redirect_to languages_url, alert: "#{@language.language_name} was not deleted: it is still used somewhere in the database."
   end
 
   private
