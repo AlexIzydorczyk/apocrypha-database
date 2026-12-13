@@ -6,6 +6,10 @@
 
 <h1>Change logs</h1>
 
+<% unless @showing_all %>
+<p class="text-muted">Showing the latest <%= number_with_delimiter(ChangeLogsController::LATEST) %> of <%= number_with_delimiter(@total) %> changes. <%= link_to "Show all", change_logs_path(all: 1) %></p>
+<% end %>
+
 <div id="change_logs">
     <%= render 'grid' %>
 </div>

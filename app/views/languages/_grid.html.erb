@@ -7,9 +7,6 @@
 </div>
 <div id="languages_grid" class="ag-theme-alpine" style="height: 75vh; width:100%;"></div>
 
-<% languages.each do |language| %>
-  <%= button_to "Delete", language_path(language), method: :delete, class: "d-none", id: "delete_#{language.id}" %>
-<% end %>
 
 <% if user_signed_in? %>
   <%= render 'layouts/grid_save_state_js', record_type: "Language" %>
@@ -37,7 +34,7 @@
     if (row.use_count > 0) {
       alert(name + " can't be deleted because it is used in " + row.used_in + ".");
     } else if (confirm("Delete the language " + name + "?")) {
-      document.getElementById("delete_" + id).click();
+      submitRequest("<%= languages_path %>/" + id, "delete");
     }
   }
 

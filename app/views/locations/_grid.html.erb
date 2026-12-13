@@ -8,11 +8,6 @@
 </div>
 <div id="locations_grid" class="ag-theme-alpine" style="height: 75vh; width:100%;"></div>
 
-<% if editor %>
-<% locations.each do |location| %>
-<%= button_to "Delete", location_path(location), method: :delete, class: "d-none", id: 'delete_'+location.id.to_s %>
-<% end %>
-<% end %>
  
 <% if user_signed_in? %>
   <%= render 'layouts/grid_save_state_js', record_type: "Location" %>
@@ -39,7 +34,7 @@
         <% if editor %>
 
     { headerName: "Actions", field: "links", pinned: "right", editable: false, suppressColumnsToolPanel: true, cellRenderer: function(links) {
-      return "<a href='" + links.value.edit + "?old_path=" + window.location.pathname + "' class='btn btn-outline-secondary btn-sm'>edit</a><a href='#' onclick='if(confirm(\"Are you sure you want to delete this object? Note: the object will be unlinked from all parent records.\")){$("+'"#'+links.value.delete_btn+'"'+").click()}' class='btn btn-outline-danger btn-sm'>delete</a>"
+      return "<a href='" + links.value.edit + "?old_path=" + window.location.pathname + "' class='btn btn-outline-secondary btn-sm'>edit</a><a href='#' onclick='if(confirm(\"Are you sure you want to delete this object? Note: the object will be unlinked from all parent records.\")){submitRequest(\""+links.value.delete_url+"\", \"delete\")}' class='btn btn-outline-danger btn-sm'>delete</a>"
     } 
   }
         <% end %>
@@ -66,7 +61,7 @@
         links: {
           show: grid_text((location_path(location))),
           edit: grid_text((edit_location_path(location))),
-          delete_btn: "delete_#{grid_text((location.id))}",
+          delete_url: grid_text((location_path(location))),
         },
       }
     end

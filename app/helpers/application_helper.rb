@@ -22,6 +22,23 @@ module ApplicationHelper
 		html.html_safe
 	end
 
+	# The optional libraries a page uses, judged from its body, which is already rendered when the
+	# layout writes the <head>. Pages without grids, dialogs or edit forms (home, about, sign-in)
+	# then skip about 0.9 MB of scripts. A library is loaded if any of its markers appears.
+	PAGE_LIBRARIES = {
+		ag_grid: ["agGrid.", "ag-theme"],
+		vue: ["new Vue", "Vue."],
+		tom_select: ["TomSelect", "tomselect"],
+		jquery_ui: [".sortable(", ".datepicker(", ".autocomplete(", ".dialog(", "$.ui"],
+		trix: ["trix-editor"],
+		jquery_form: ["ajaxSubmit", "ajaxForm", "saveForm(", "saveAllForms(", "saveBeforeModalForms(", "createModalListeners(", "autosave"],
+	}.freeze
+
+	def page_libraries(body)
+		body = body.to_s
+		PAGE_LIBRARIES.select { |_, markers| markers.any? { |m| body.include?(m) } }.keys
+	end
+
 	# A JavaScript string literal for a value written into a <script> block. Quotes, backslashes,
 	# backticks, ${ and </script> in the value stay part of the string instead of ending it.
 	def js_string(value)
