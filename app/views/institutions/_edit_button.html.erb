@@ -1,0 +1,6 @@
+<%# "Edit" next to an institution dropdown on an edit page: opens the dialog for the institution
+    saved with the page (rendered further down the page as modal-<id>-0-new-institution-modal).
+    Hidden while a different institution is picked in the dropdown (syncEditButtons). %>
+<% if institution.present? %>
+  <button type="button" class="btn btn-outline-action ms-2" data-bs-toggle="modal" data-bs-target="#modal-<%= institution.id %>-0-new-institution-modal" data-edit-for="<%= select %>" data-record-id="<%= institution.id %>" title="Edit <%= record_name(institution) %>">Edit</button>
+<% end %>

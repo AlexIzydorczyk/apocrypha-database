@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_09_28_190904) do
+ActiveRecord::Schema.define(version: 2026_12_13_050000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -232,6 +232,7 @@ ActiveRecord::Schema.define(version: 2022_09_28_190904) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "url_type", default: "database", null: false
+    t.string "label", default: "", null: false
     t.index ["manuscript_id"], name: "index_manuscript_urls_on_manuscript_id"
   end
 

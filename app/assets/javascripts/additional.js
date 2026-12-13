@@ -293,6 +293,101 @@ function addAccentFreeFilter(column, defaults) {
   }
 }
 
+// ---- "Edit" buttons next to dropdowns (institutions/_edit_button) ----
+// Each opens the dialog for the record saved with the page, so it is hidden while the dropdown
+// shows a different record.
+function syncEditButtons() {
+  document.querySelectorAll('[data-edit-for]').forEach(function (button) {
+    var select = document.querySelector(button.dataset.editFor);
+    button.hidden = !select || select.value !== button.dataset.recordId;
+  });
+}
+$(document).on('change', 'select', syncEditButtons);
+$(syncEditButtons);
+
+// ---- Date filter with a list of the dates that occur in the column ----
+// Used for "Period from" / "Period to": pick a year from the list instead of typing one.
+// filterParams.bound: 'from' starts on "this year or later", 'to' on "this year or earlier";
+// either comparison can be picked. The filter model is the same as AG Grid's number filter
+// ({filterType: 'number', type: 'greaterThanOrEqual', filter: 1301}), so saved grid views
+// that filtered these columns with the old number filter keep working.
+function PeriodFilter() {}
+PeriodFilter.TYPES = { greaterThanOrEqual: 'This year or later', lessThanOrEqual: 'This year or earlier' };
+PeriodFilter.prototype.init = function (params) {
+  var self = this;
+  this.params = params;
+  this.type = params.bound === 'to' ? 'lessThanOrEqual' : 'greaterThanOrEqual';
+  this.value = null;
+  this.gui = document.createElement('div');
+  this.gui.className = 'period-filter';
+  this.typeSelect = document.createElement('select');
+  this.typeSelect.className = 'form-select form-select-sm mb-2';
+  this.typeSelect.setAttribute('aria-label', 'Comparison');
+  Object.keys(PeriodFilter.TYPES).forEach(function (type) {
+    self.typeSelect.add(new Option(PeriodFilter.TYPES[type], type));
+  });
+  this.valueSelect = document.createElement('select');
+  this.valueSelect.className = 'form-select form-select-sm';
+  this.valueSelect.setAttribute('aria-label', 'Year');
+  this.gui.appendChild(this.typeSelect);
+  this.gui.appendChild(this.valueSelect);
+  this.typeSelect.addEventListener('change', function () { self.type = self.typeSelect.value; self.params.filterChangedCallback(); });
+  this.valueSelect.addEventListener('change', function () {
+    self.value = self.valueSelect.value === '' ? null : Number(self.valueSelect.value);
+    self.params.filterChangedCallback();
+  });
+  this.fillYears();
+};
+// a cell's year, or null (blank, or several values joined on a grouped row)
+PeriodFilter.prototype.yearOf = function (node) {
+  var value = this.params.valueGetter({ node: node, data: node.data, column: this.params.column, colDef: this.params.colDef });
+  if (value == null || value === '') return null;
+  var year = Number(value);
+  return isFinite(year) ? year : null;
+};
+PeriodFilter.prototype.fillYears = function () {
+  var self = this, years = {};
+  this.params.api.forEachLeafNode(function (node) {
+    var year = self.yearOf(node);
+    if (year != null) years[year] = true;
+  });
+  if (this.value != null) years[this.value] = true;
+  this.valueSelect.length = 0;
+  this.valueSelect.add(new Option('Any year', ''));
+  Object.keys(years).map(Number).sort(function (a, b) { return a - b; }).forEach(function (year) {
+    self.valueSelect.add(new Option(String(year), String(year)));
+  });
+  this.showModel();
+};
+PeriodFilter.prototype.showModel = function () {
+  this.typeSelect.value = this.type;
+  this.valueSelect.value = this.value == null ? '' : String(this.value);
+};
+PeriodFilter.prototype.getGui = function () { return this.gui; };
+PeriodFilter.prototype.isFilterActive = function () { return this.value != null; };
+PeriodFilter.prototype.doesFilterPass = function (params) {
+  // grouped rows pass when one of their rows does (AG Grid then checks those rows)
+  if (params.node.group) return false;
+  var year = this.yearOf(params.node);
+  if (year == null) return false;
+  return this.type === 'lessThanOrEqual' ? year <= this.value : year >= this.value;
+};
+PeriodFilter.prototype.getModel = function () {
+  return this.isFilterActive() ? { filterType: 'number', type: this.type, filter: this.value } : null;
+};
+PeriodFilter.prototype.setModel = function (model) {
+  var condition = model && (model.condition1 || model.conditions && model.conditions[0] || model);
+  var year = condition ? Number(condition.filter) : NaN;
+  this.value = condition && condition.filter != null && isFinite(year) ? year : null;
+  if (condition && PeriodFilter.TYPES[condition.type]) this.type = condition.type;
+  this.fillYears();
+};
+PeriodFilter.prototype.getModelAsString = function (model) {
+  return model ? (model.type === 'lessThanOrEqual' ? '≤ ' : '≥ ') + model.filter : '';
+};
+PeriodFilter.prototype.onNewRowsLoaded = function () { this.fillYears(); };
+PeriodFilter.prototype.afterGuiAttached = function () { this.fillYears(); };
+
 // First order of the grouped rows on the Research and Booklist excerpt grids: manuscripts by
 // repository city, then library, then shelfmark; any other grouping alphabetically.
 function initialGroupOrder(params) {

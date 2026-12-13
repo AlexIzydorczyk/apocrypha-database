@@ -80,8 +80,8 @@ CONCAT((CASE WHEN NOT(booklets.date_exact) AND booklets.specific_date != '' THEN
 booklets.content_type AS booklet_content_type,
 
 CONCAT('/manuscripts/', CAST(manuscripts.id AS varchar)) AS manuscript_show_link,
-ARRAY_TO_STRING(ARRAY_REMOVE(ARRAY_AGG(DISTINCT reproduction_urls.url), NULL), ', ') AS manuscript_reproduction_online,
-ARRAY_TO_STRING(ARRAY_REMOVE(ARRAY_AGG(DISTINCT database_urls.url), NULL), ', ') AS manuscript_urls,
+ARRAY_TO_STRING(ARRAY_REMOVE(ARRAY_AGG(DISTINCT coalesce(nullif(reproduction_urls.label, ''), reproduction_urls.url) || E'\t' || reproduction_urls.url), NULL), E'\n') AS manuscript_reproduction_online, -- one line per link: name, tab, address
+ARRAY_TO_STRING(ARRAY_REMOVE(ARRAY_AGG(DISTINCT coalesce(nullif(database_urls.label, ''), database_urls.url) || E'\t' || database_urls.url), NULL), E'\n') AS manuscript_urls,
 manuscripts.census_no AS manuscript_census_no,
 manuscripts.status AS manuscript_status,
 CONCAT(nullif(trim(repository.name), ''), (CASE WHEN repository.name_alt != '' THEN CONCAT(' [', repository.name_alt, ']') ELSE '' END)) AS manuscript_institution_name,
