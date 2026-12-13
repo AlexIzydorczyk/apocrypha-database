@@ -1,7 +1,7 @@
 class TitlesController < ApplicationController
   before_action :set_title, only: %i[ show edit update destroy make_apocryphal ]
   skip_before_action :authenticate_user!, only: %i[ index ]
-  before_action :allow_for_editor, only: %i[ edit update destroy create create_from_content]
+  before_action :allow_for_editor, except: %i[ index show ]
 
   def index
     @titles = Title.all.includes(:apocryphon)

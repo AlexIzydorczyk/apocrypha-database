@@ -6,6 +6,8 @@ class ApplicationController < ActionController::Base
 	def index
 	end
 
+	# Each controller names the read-only pages anyone may open (`except: %i[ index show ]`);
+	# every other action, including ones added later, is for editors only.
 	def allow_for_editor
 		unless current_user.present? and current_user.adm_editor?
 			flash[:alert] = 'access not authorized'

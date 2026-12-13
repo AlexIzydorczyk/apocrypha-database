@@ -30,8 +30,9 @@ class ModernSource < ApplicationRecord
     self.writing_system = ws if ws.present?
   end
 
+  # The citation with its italic titles (display_name is stored as HTML).
   def display_name_html_safe
-    self.display_name.html_safe
+    RichText.safe(self.display_name)
   end
 
   def set_display_name

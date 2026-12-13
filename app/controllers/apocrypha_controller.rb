@@ -1,7 +1,7 @@
 class ApocryphaController < ApplicationController
   before_action :set_apocryphon, only: %i[ show edit update destroy make_non_apocryphal ]
   skip_before_action :authenticate_user!, only: %i[ index ]
-  before_action :allow_for_editor, only: %i[ edit update destroy create create_from_booklist ]
+  before_action :allow_for_editor, except: %i[ index show ]
 
   def index
     @apocrypha = Apocryphon.all.includes(:languages, :titles, :language_references)

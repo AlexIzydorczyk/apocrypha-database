@@ -203,41 +203,10 @@
     },
   };
 
-  function richTextRender(p) {
-    return p.value;
-  }
-
   function numberSort(num1, num2){
     return parseInt(num1) - parseInt(num2);
   };
 
-  function richTextRender(p) {
-    return p.value;
-  }
-
-  function linkRenderer(p) {
-    let to_return = [];
-    if(Array.isArray(p.value) && p.value.length > 0){
-      to_return = p.value.map(function(value) {
-        if(!value || value.length < 1){
-          return ""
-        }else{
-          let temp = document.createElement('a');
-          temp.href = value;
-          return "<a href='" + value + "' target='blank'>" + (p.display_text || temp.hostname) + "</a>"
-        }
-      });
-    } else {
-      if(!p.value || p.value.length < 1){
-        to_return = [""];
-      }else{
-        let temp = document.createElement('a');
-        temp.href = p.value;
-        to_return = ["<a href='" + p.value + "' target='blank'>" + (p.display_text || temp.hostname) + "</a>"];
-      };
-    }
-    return to_return.filter( s => s && s.length > 0 ).join(", ");
-  }
 
   function onFilterTextBoxChanged() {
       gridOptions.api.setQuickFilter(

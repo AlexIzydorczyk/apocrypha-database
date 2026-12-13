@@ -1,7 +1,7 @@
 class TextsController < ApplicationController
   before_action :set_text, only: %i[ show edit update destroy ]
   skip_before_action :authenticate_user!, only: %i[ index ]
-  before_action :allow_for_editor, only: %i[ edit update destroy create ]
+  before_action :allow_for_editor, except: %i[ index show ]
 
   def index
     @texts = Text.all
