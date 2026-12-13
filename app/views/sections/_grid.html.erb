@@ -191,28 +191,7 @@
         return params.values.flat().filter(onlyUnique);
       }
     },
-    initialGroupOrderComparator: function (params) {
-      if(params.nodeA.field == "manuscript.identification" && params.nodeB.field == "manuscript.identification"){
-        a1 = params.nodeA.allLeafChildren[0].data.manuscript.institution_city;
-        a2 = params.nodeB.allLeafChildren[0].data.manuscript.institution_city;
-        b1 = params.nodeA.allLeafChildren[0].data.manuscript.institution_name;
-        b2 = params.nodeB.allLeafChildren[0].data.manuscript.institution_name;
-        c1 = params.nodeA.allLeafChildren[0].data.manuscript.shelfmark;
-        c2 = params.nodeB.allLeafChildren[0].data.manuscript.shelfmark;
-        // d1 = params.nodeA.allLeafChildren[0].data.contents.sequence_no;
-        // d2 = params.nodeB.allLeafChildren[0].data.contents.sequence_no;
-        // e1 = params.nodeA.allLeafChildren[0].data.section.section_number;
-        // e2 = params.nodeB.allLeafChildren[0].data.section.section_number;
-        if(a1 == a2){
-          if(b1 == b2) return b1 < b2 ? -1 : b1 > b2 ? 1 : 0;
-          else return c1 < c2 ? -1 : c1 > c2 ? 1 : 0;
-        } else return a1 < a2 ? -1 : a1 > a2 ? 1 : 0;
-      } else {
-        const a = params.nodeA.key || '';
-        const b = params.nodeB.key || '';
-        return a < b ? -1 : a > b ? 1 : 0;
-      }
-    },
+    initialGroupOrderComparator: initialGroupOrder,
     rowGroupPanelShow: "onlyWhenGrouping",
     statusBar: {
       statusPanels: [
@@ -280,7 +259,7 @@
 
   function onFilterTextBoxChanged() {
       gridOptions.api.setQuickFilter(
-        document.getElementById('filter-text-box').value
+        withoutAccents(document.getElementById('filter-text-box').value)
       );
   }
 
@@ -301,7 +280,7 @@
   }
 
   const eGridDiv = document.querySelector('#sections_grid');
-  new agGrid.Grid(eGridDiv, gridOptions);
+  new agGrid.Grid(eGridDiv, gridSetup(gridOptions));
   var columnToolPanel = gridOptions.api.getToolPanelInstance('columns');
   columnToolPanel.collapseColumnGroups();
   autoSizeAll(gridOptions, false);

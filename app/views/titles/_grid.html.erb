@@ -86,7 +86,7 @@
     defaultColDef: defaultColDef,
     rowData: rowData,
     onCellValueChanged: onCellValueChanged,
-    sideBar: 'columns',
+    sideBar: { toolPanels: ['columns'], defaultToolPanel: null }, // the Columns panel starts closed
   };
 
   function languageGetter(params) {
@@ -103,7 +103,7 @@
 
   function onFilterTextBoxChanged() {
     gridOptions.api.setQuickFilter(
-      document.getElementById('filter-text-box').value
+      withoutAccents(document.getElementById('filter-text-box').value)
     );
   }
 
@@ -126,7 +126,7 @@
   };
 
   const eGridDiv = document.querySelector('#titles_grid');
-  new agGrid.Grid(eGridDiv, gridOptions);
+  new agGrid.Grid(eGridDiv, gridSetup(gridOptions));
   gridOptions.columnApi.autoSizeColumns(['apocryphon']);
   autoSizeAll(gridOptions, false);
 </script>
