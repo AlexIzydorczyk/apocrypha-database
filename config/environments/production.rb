@@ -46,7 +46,11 @@ Rails.application.configure do
   # config.action_cable.allowed_request_origins = [ "http://example.com", /http:\/\/example.*/ ]
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  # config.force_ssl = true
+  # (nginx already redirects http to https; this marks the sign-in cookies Secure and tells
+  # browsers to use https only.) The HSTS rule covers apocrypharius.com and www, not other
+  # subdomains, which may be other services.
+  config.force_ssl = true
+  config.ssl_options = { hsts: { subdomains: false } }
 
   # Include generic and useful information about system operation, but avoid logging too much
   # information to avoid inadvertent exposure of personally identifiable information (PII).

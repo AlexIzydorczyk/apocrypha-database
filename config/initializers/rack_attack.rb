@@ -37,3 +37,42 @@ end
 Rack::Attack.throttle("contact form per IP", limit: 5, period: 1.hour) do |req|
   req.ip if req.post? && req.path == "/mailers/send_feedback"
 end
+
+# The email address typed into a Devise form (sign in, password reset, confirmation), or nil.
+form_email = lambda do |req|
+  user = req.params["user"]
+  user["email"].to_s.downcase.strip.presence if user.is_a?(Hash)
+end
+
+# Sign-in: slow down password guessing. One visitor (IP) gets 10 tries per 5 minutes, and one
+# account 10 tries an hour from anywhere. Successful sign-ins count too; nobody signs in that often.
+Rack::Attack.throttle("sign-in per IP", limit: 10, period: 5.minutes) do |req|
+  req.ip if req.post? && req.path == "/users/sign_in"
+end
+
+Rack::Attack.throttle("sign-in per account", limit: 10, period: 1.hour) do |req|
+  form_email.call(req) if req.post? && req.path == "/users/sign_in"
+end
+
+# Password reset and confirmation emails: limited so the forms can't flood an inbox or our
+# sending account. (Choosing the new password is a PUT and isn't limited.)
+account_email_paths = %w[/users/password /users/confirmation]
+
+Rack::Attack.throttle("account emails per IP", limit: 5, period: 1.hour) do |req|
+  req.ip if req.post? && account_email_paths.include?(req.path)
+end
+
+Rack::Attack.throttle("account emails per address", limit: 3, period: 1.hour) do |req|
+  form_email.call(req) if req.post? && account_email_paths.include?(req.path)
+end
+
+# A throttled request gets a plain "Too many attempts" page (public/429.html) instead of
+# Rack::Attack's bare "Retry later".
+throttled_page = File.read(Rails.root.join("public/429.html")).freeze
+
+Rack::Attack.throttled_responder = lambda do |req|
+  match = req.env["rack.attack.match_data"] || {}
+  period = match[:period].to_i
+  retry_after = period > 0 ? period - (match[:epoch_time].to_i % period) : 60
+  [429, { "Content-Type" => "text/html; charset=utf-8", "Retry-After" => retry_after.to_s }, [throttled_page]]
+end
