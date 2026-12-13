@@ -1,4 +1,5 @@
 class ChangeLogsController < ApplicationController
+  LATEST = 2000
   before_action :set_change_log, only: %i[ show edit update destroy ]
   before_action :allow_for_admin
 
@@ -7,7 +8,11 @@ class ChangeLogsController < ApplicationController
     # ~19,500 rows through ERB took about a second.
     emails = User.pluck(:id, :email).to_h
     escape = ->(value) { ERB::Util.html_escape(value.to_s).to_str }
-    @grid_rows = ChangeLog.pluck(:id, :user_id, :controller_name, :action_name, :record_id, :additional_info, :created_at).map do |id, user_id, controller_name, action_name, record_id, additional_info, created_at|
+    # The latest LATEST changes unless ?all=1: all ~20,000 made a 3 MB page.
+    @total = ChangeLog.count
+    @showing_all = params[:all].present? || @total <= LATEST
+    scope = @showing_all ? ChangeLog.all : ChangeLog.where(id: ChangeLog.order(id: :desc).limit(LATEST).select(:id))
+    @grid_rows = scope.order(:id).pluck(:id, :user_id, :controller_name, :action_name, :record_id, :additional_info, :created_at).map do |id, user_id, controller_name, action_name, record_id, additional_info, created_at|
       { id: id, user_id: escape.(emails.fetch(user_id)), controller_name: escape.(controller_name), action_name: escape.(action_name),
         record_id: escape.(record_id), additional_info: escape.(additional_info), date: escape.(created_at) }
     end

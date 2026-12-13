@@ -7,9 +7,6 @@
 </div>
 <div id="institutions_grid" class="ag-theme-alpine" style="height: 75vh; width:100%;"></div>
 
-<% institutions.each do |institution| %>
-  <%= button_to "Delete", institution_path(institution), method: :delete, class: "d-none", id: 'delete_'+institution.id.to_s %>
-<% end %>
 <% if user_signed_in? && current_user.adm_editor? %>
   <%= render 'institutions/modals/form_from_grid', institution: institutions.first, modifier: 'edit' %>
   <%= render 'locations/modals/form_from_grid', location: Location.first %>
@@ -58,7 +55,7 @@
         ]},
         { headerName: "Actions", field: "links", editable: false, suppressColumnsToolPanel: true, cellRenderer: function(links) {
           // edit opens the institution dialog: name, alternative name, location, religious order, notes
-          return "<button type='button' class='btn btn-outline-secondary btn-sm' onclick='openModal(\"institutions/" + links.data.id + "\", \"institution\", \"edit\")'>edit</button><a href='#' onclick='if(confirm(\"Are you sure you want to delete this object? Note: the object will be unlinked from all parent records.\")){$("+'"#'+links.value.delete_btn+'"'+").click()}' class='btn btn-outline-danger btn-sm'>delete</a>"
+          return "<button type='button' class='btn btn-outline-secondary btn-sm' onclick='openModal(\"institutions/" + links.data.id + "\", \"institution\", \"edit\")'>edit</button><a href='#' onclick='if(confirm(\"Are you sure you want to delete this object? Note: the object will be unlinked from all parent records.\")){submitRequest(\""+links.value.delete_url+"\", \"delete\")}' class='btn btn-outline-danger btn-sm'>delete</a>"
           }   
         }
   ];
@@ -86,7 +83,7 @@
         links: {
           show: grid_text((institution_path(institution))),
           edit: grid_text((edit_institution_path(institution))),
-          delete_btn: "delete_#{grid_text((institution.id))}",
+          delete_url: grid_text((institution_path(institution))),
         },
         location_links: {},
       }

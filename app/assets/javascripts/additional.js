@@ -402,6 +402,26 @@ function safeUrl(url) {
   return /^https?:\/\//i.test(url) || /^\/(?!\/)/.test(url) ? url : null;
 }
 
+// Sends a form request (delete, put...) the way a Rails button_to form does, with the page's
+// security token. Grids use it for row actions instead of a hidden form per row, which made the
+// pages up to 1 MB larger.
+function submitRequest(url, method) {
+  var form = document.createElement('form');
+  form.method = 'post';
+  form.action = url;
+  form.style.display = 'none';
+  var add = function(name, value) {
+    var input = document.createElement('input');
+    input.type = 'hidden'; input.name = name; input.value = value;
+    form.appendChild(input);
+  };
+  if (method && method.toLowerCase() !== 'post') add('_method', method.toLowerCase());
+  var token = document.querySelector('meta[name="csrf-token"]');
+  if (token) add('authenticity_token', token.content);
+  document.body.appendChild(form);
+  form.submit();
+}
+
 function escapeHtml(text) {
   var span = document.createElement('span');
   span.textContent = text == null ? '' : String(text);

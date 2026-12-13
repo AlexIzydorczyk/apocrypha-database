@@ -2,6 +2,8 @@ class ApplicationController < ActionController::Base
 	before_action :authenticate_user!
 	skip_before_action :authenticate_user!, only: %i[ how_to_use about contact research ]
 	helper_method :grouped_people, :return_path
+	# Any request that can change data makes the cached grids rebuild (see GridCache).
+	around_action :mark_data_changed, unless: -> { request.get? || request.head? }
 
 	def index
 	end
@@ -23,6 +25,12 @@ class ApplicationController < ActionController::Base
 	end
 
 	private
+
+	def mark_data_changed
+		yield
+	ensure
+		GridCache.data_changed!
+	end
 
 	# Where an edit page goes back to after saving or cancelling: the grid the editor came from
 	# (?old_path=/people). Only paths on this site are accepted.
