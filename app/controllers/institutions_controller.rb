@@ -1,7 +1,7 @@
 class InstitutionsController < ApplicationController
   before_action :set_institution, only: %i[ show edit update destroy ]
   #skip_before_action :authenticate_user!, only: %i[ index ]
-  before_action :allow_for_editor, only: %i[ index edit update destroy create ]
+  before_action :allow_for_editor, except: %i[ show ]
 
   def index
     @institutions = Institution.all.includes(:location, :manuscripts, :institutional_affiliations, :religious_order, :booklets, :ownerships, :booklists, :modern_sources, :writing_system)

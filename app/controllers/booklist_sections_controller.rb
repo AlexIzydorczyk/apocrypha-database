@@ -1,7 +1,7 @@
 class BooklistSectionsController < ApplicationController
   before_action :set_booklist_section, only: %i[ show edit update destroy ]
   skip_before_action :authenticate_user!, only: %i[ index ]
-  before_action :allow_for_editor, only: %i[ edit update destroy create ]
+  before_action :allow_for_editor, except: %i[ index show ]
 
   # Records the grid shows for each booklist and excerpt, loaded up front instead of one query
   # per row. (Authors are left to load per booklist: their order isn't defined, so preloading

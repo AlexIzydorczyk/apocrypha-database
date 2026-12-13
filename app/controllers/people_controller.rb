@@ -1,7 +1,7 @@
 class PeopleController < ApplicationController
   before_action :set_person, only: %i[ show edit update destroy ]
   skip_before_action :authenticate_user!, only: %i[ index ]
-  before_action :allow_for_editor, only: %i[ edit update destroy create ]
+  before_action :allow_for_editor, except: %i[ index show ]
 
   def index
     @people = Person.all
@@ -22,7 +22,13 @@ class PeopleController < ApplicationController
   def edit
   end
 
+  # A person added from a booklist's form fills one of these booklist fields.
+  BOOKLIST_PERSON_FIELDS = %w[scribe_id library_owner_id].freeze
+
   def create
+    if params[:booklist_id].present? && !BOOKLIST_PERSON_FIELDS.include?(params[:db_field].to_s)
+      raise ActionController::BadRequest, "unsupported booklist field"
+    end
     @person = Person.new(person_params)
     saved = @person.save
     if params[:booklet_id].present?
@@ -37,7 +43,7 @@ class PeopleController < ApplicationController
       manuscript = Manuscript.find(params[:manuscript_id])
     elsif params[:booklist_id].present?
       b = Booklist.find(params[:booklist_id])
-      b[params[:db_field]] = @person.id
+      b[params[:db_field].to_s] = @person.id
       b.save
     end
     ChangeLog.create(user_id: current_user.id, record_type: 'Person', record_id: @person.id, controller_name: 'person', action_name: 'create')

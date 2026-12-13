@@ -15,4 +15,13 @@ class User < ApplicationRecord
   def adm_editor?
     return (self.role == 'admin' || self.role == 'editor')
   end
+
+  # Accounts an admin marked "Inactive" can't sign in, and are signed out on their next request.
+  def active_for_authentication?
+    super && role != 'inactive'
+  end
+
+  def inactive_message
+    role == 'inactive' ? :deactivated : super
+  end
 end

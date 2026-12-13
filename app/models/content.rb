@@ -10,12 +10,13 @@ class Content < ApplicationRecord
   def display_name
     # needs to be updated to include incipit
     # self.title.present? && self.title.title_translation.present? ? self.title.title_translation : (self.author.present? ? (self.author.first_name_vernacular + self.author.middle_name_vernacular + self.author.last_name_vernacular) : "")
+    h = ERB::Util
     s = []
-    s.push(self.author.full_name.strip) if self.author.present?
+    s.push(h.html_escape(self.author.full_name.strip)) if self.author.present?
     if self.title.present? && self.title.italicized?
-      s.push("<i>" + self.title.title_english + "</i>")
+      s.push("<i>" + h.html_escape(self.title.title_english) + "</i>")
     elsif self.title.present?
-      s.push(self.title.title_english)
+      s.push(h.html_escape(self.title.title_english))
     end
     s.join(', ').html_safe
   end
@@ -29,13 +30,15 @@ class Content < ApplicationRecord
   end
 
   def show_display_name
+    h = ERB::Util
     s = []
-    s.push(self.author.full_name.strip) if self.author.present?
+    s.push(h.html_escape(self.author.full_name.strip)) if self.author.present?
     if self.title.present?
+      title = h.html_escape(self.title.title_english)
       if self.title.apocryphon_id.present?
-        self.title.italicized? ? s.push("<span class='highlight'><i>" + self.title.title_english + "</i></span>") : s.push("<span class='highlight'>" + self.title.title_english + "</span>")
+        self.title.italicized? ? s.push("<span class='highlight'><i>" + title + "</i></span>") : s.push("<span class='highlight'>" + title + "</span>")
       else
-        self.title.italicized? ? s.push("<i>" + self.title.title_english + "</i>") : s.push(self.title.title_english)
+        self.title.italicized? ? s.push("<i>" + title + "</i>") : s.push(title)
       end
     end
     s.join(', ').html_safe

@@ -254,9 +254,9 @@
 			name: 'textVue',
 			el: '#text-form',
 			data: {
-				colophon_orig: "<%= text.colophon_orig.html_safe %>",
-				colophon_transliteration: "<%= text.colophon_transliteration.html_safe %>",
-				colophon_translation: "<%= text.colophon_translation.html_safe %>",
+				colophon_orig: <%= js_string(text.colophon_orig) %>,
+				colophon_transliteration: <%= js_string(text.colophon_transliteration) %>,
+				colophon_translation: <%= js_string(text.colophon_translation) %>,
 				add_title: <%= %w(title_pages_folios_to manuscript_title_language_id manuscript_title_orig manuscript_title_orig_transliteration manuscript_title_translation).any?{ |f| text[f].present? } ? "true" : "false" %>,
 				add_colophon: <%= %w(colophon_pages_folios_to colophon_language_id colophon_orig colophon_transliteration colophon_translation).any?{ |f| text[f].present? } ? "true" : "false" %>,
 				date_exact: <%= text.date_exact ? "true" : "false" %>,

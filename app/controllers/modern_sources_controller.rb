@@ -1,7 +1,7 @@
 class ModernSourcesController < ApplicationController
   before_action :set_modern_source, only: %i[ show edit update destroy ]
   skip_before_action :authenticate_user!, only: %i[ index ]
-  before_action :allow_for_editor, only: %i[ edit update destroy create ]
+  before_action :allow_for_editor, except: %i[ index show ]
 
   def index
     @modern_sources = ModernSource.all.includes(:publication_location, :language, :institution, :publication_title_language, :volume_title_language, :part_title_language, :series_title_language, :title_language, :source_urls, :modern_source_references, :person_references, :author_references, :authors, :editor_references, :editors, :translator_references, :translators, :booklist_sections, :writing_system)

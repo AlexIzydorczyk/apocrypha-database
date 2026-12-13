@@ -1,6 +1,6 @@
 class ManuscriptBooklistsController < ApplicationController
   before_action :set_manuscript_booklist, only: %i[ show edit update destroy ]
-  before_action :allow_for_editor, only: %i[ create update destroy ]
+  before_action :allow_for_editor, except: %i[ index show ]
 
   def index
     @manuscript_booklists = ManuscriptBooklist.all

@@ -112,13 +112,13 @@ function runTomSelects(){
 				<% apocrypha_options = Apocryphon.all.includes(:titles).to_a %>
 				<% apocryphon_names = Apocryphon.display_names(apocrypha_options) %>
 				<% apocrypha_options.each_with_index do |ap, i| %>
-					{ value: 'Apocryphon_<%= ap.id %>', text: `<%= apocryphon_names[ap.id] %>`, other_titles: `<%= ap.titles.map{ |t| t.title_orig }.to_json.html_safe %>` }<%= ',' unless i == (apocrypha_options.size - 1) %>
+					{ value: 'Apocryphon_<%= ap.id %>', text: <%= js_string(h(apocryphon_names[ap.id])) %>, other_titles: <%= js_string(ap.titles.map(&:title_orig).join(", ")) %> }<%= ',' unless i == (apocrypha_options.size - 1) %>
 				<% end %>
 		<% end %>
 		<% manuscript_options_js ||= capture do %>
 				<% manuscript_options = Manuscript.all.includes(institution: :location).to_a %>
 				<% manuscript_options.each_with_index do |ma, i| %>
-					{ value: '<%= ma.id %>', text: '<%= ma.long_display_name %>', city: `<%= ma.city %>` }<%= ',' unless i == (manuscript_options.size - 1) %>
+					{ value: '<%= ma.id %>', text: <%= js_string(h(ma.long_display_name)) %>, city: <%= js_string(h(ma.city)) %> }<%= ',' unless i == (manuscript_options.size - 1) %>
 				<% end %>
 		<% end %>
 		new TomSelect("#apocrypha-mentioned-section-<%= bs.id %>",{
@@ -141,7 +141,7 @@ function runTomSelects(){
 		options: [
 			<% modern_sources = ModernSource.all.to_a %>
 			<% modern_sources.each_with_index do |ms, i| %>
-				{ value: '<%= ms.id %>', text: `<%= ms.display_name %>` }<%= ',' unless i == (modern_sources.size - 1) %>
+				{ value: '<%= ms.id %>', text: <%= js_string(h(ms.display_name)) %> }<%= ',' unless i == (modern_sources.size - 1) %>
 			<% end %>
 		],
 		sortField: { field: "city", direction: "asc" }, maxItems: 1, 

@@ -25,7 +25,8 @@ class UserGridStatesController < ApplicationController
 	end
 
 	def get
-		ugs_params = params[:id].present? ? {id: params[:id]} : {record_type: params[:record_type], user: current_user}
+		# By id: a shared view or one of your own (other people's saved views stay private).
+		ugs_params = params[:id].present? ? {id: params[:id], user_id: [nil, current_user&.id].uniq} : {record_type: params[:record_type], user: current_user}
 		ugs = UserGridState.where(ugs_params).first
 		return head(:not_found) unless ugs
 

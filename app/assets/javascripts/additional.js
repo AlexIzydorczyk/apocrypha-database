@@ -381,6 +381,50 @@ function fitGridColumns(options) {
 
 // A web address in a grid cell shown as a small link icon (the address shows on hover).
 // cellRendererParams: { label: 'VIAF record', urlFor: function (value) { return url } }
+// Text typed with formatting (incipits, colophons, notes...) is stored as HTML. safeHtml keeps
+// that formatting and removes everything else (scripts, event handlers, styles, unknown tags),
+// so nothing saved in a record can run in a visitor's browser. Same list as RichText (Ruby).
+var SAFE_HTML_OPTIONS = {
+  ALLOWED_TAGS: ['div', 'p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'del', 'sup', 'sub', 'span', 'ul', 'ol', 'li', 'blockquote', 'a'],
+  ALLOWED_ATTR: ['href'],
+  ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|\/(?!\/))/i,
+};
+function safeHtml(html) {
+  if (html === null || html === undefined) return '';
+  html = Array.isArray(html) ? html.join(',') : String(html);
+  // without "<" there are no tags, only text (most values)
+  return html.indexOf('<') < 0 ? html : DOMPurify.sanitize(html, SAFE_HTML_OPTIONS);
+}
+
+// A link address that is safe to open: http(s) or a path on this site (never javascript: etc.).
+function safeUrl(url) {
+  url = url == null ? '' : String(url).trim();
+  return /^https?:\/\//i.test(url) || /^\/(?!\/)/.test(url) ? url : null;
+}
+
+function escapeHtml(text) {
+  var span = document.createElement('span');
+  span.textContent = text == null ? '' : String(text);
+  return span.innerHTML;
+}
+
+function richTextRender(params) {
+  return safeHtml(params.value);
+}
+
+// One link per value, labelled with cellRendererParams.display_text or the site's name.
+function linkRenderer(params) {
+  return [].concat(params.value || []).map(function(value) {
+    var url = safeUrl(value);
+    if (!url) return '';
+    var a = document.createElement('a');
+    a.href = url;
+    a.target = 'blank';
+    a.textContent = params.display_text || a.hostname;
+    return a.outerHTML;
+  }).filter(function(s) { return s; }).join(', ');
+}
+
 function linkIconRenderer(params) {
   var value = params.value == null ? '' : String(params.value).trim();
   if (!value) return '';

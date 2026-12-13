@@ -22,6 +22,12 @@ module ApplicationHelper
 		html.html_safe
 	end
 
+	# A JavaScript string literal for a value written into a <script> block. Quotes, backslashes,
+	# backticks, ${ and </script> in the value stay part of the string instead of ending it.
+	def js_string(value)
+		ERB::Util.json_escape(value.to_s.to_json).html_safe
+	end
+
 	# Grid rows for a <script> block: JSON with <, >, & and line separators escaped, so no value
 	# can end the script or break the JavaScript around it. (The json gem's native generator is
 	# several times faster than ActiveSupport's to_json for thousands of rows.)

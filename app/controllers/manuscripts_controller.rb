@@ -1,7 +1,7 @@
 class ManuscriptsController < ApplicationController
   before_action :set_manuscript, only: %i[ show edit update destroy ]
   skip_before_action :authenticate_user!, only: %i[ index show ]
-  before_action :allow_for_editor, only: %i[ edit update destroy create ]
+  before_action :allow_for_editor, except: %i[ index show ]
 
   def index
     # Preload only what the grid displays (it used to also load every booklet,

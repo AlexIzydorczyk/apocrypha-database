@@ -105,25 +105,25 @@
                   <% if section.section_name.present? %><dt class="col-sm-4 text-end mt-3">Section name</dt>
                   <dd class="col-sm-8 mt-3"><%= section.section_name %></dd><% end %>
                   <% if section.incipit_orig.present? %><dt class="col-sm-4 text-end">Incipit</dt>
-                  <dd class="col-sm-8"><% if section.pages_folios_incipit.present? %><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'f' : 'p' %>. <%= section.pages_folios_incipit %> <% end %><%= section.incipit_orig.html_safe %></dd><% end %>
+                  <dd class="col-sm-8"><% if section.pages_folios_incipit.present? %><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'f' : 'p' %>. <%= section.pages_folios_incipit %> <% end %><%= RichText.safe(section.incipit_orig) %></dd><% end %>
                   <% if section.incipit_translation.present? %><dt class="col-sm-4 text-end">Incipit translation</dt>
-                  <dd class="col-sm-8"><%= section.incipit_translation.html_safe %></dd><% end %>
+                  <dd class="col-sm-8"><%= RichText.safe(section.incipit_translation) %></dd><% end %>
                   <% if section.incipit_orig_transliteration.present? %><dt class="col-sm-4 text-end">Incipit transliteration</dt>
-                  <dd class="col-sm-8"><%= section.incipit_orig_transliteration.html_safe %></dd><% end %>
+                  <dd class="col-sm-8"><%= RichText.safe(section.incipit_orig_transliteration) %></dd><% end %>
                   <% if section.explicit_orig.present? %><dt class="col-sm-4 text-end">Explicit</dt>
-                  <dd class="col-sm-8"><% if section.pages_folios_explicit.present? %><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'f' : 'p' %>. <%= section.pages_folios_explicit %> <% end %><%= section.explicit_orig.html_safe %></dd><% end %>
+                  <dd class="col-sm-8"><% if section.pages_folios_explicit.present? %><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'f' : 'p' %>. <%= section.pages_folios_explicit %> <% end %><%= RichText.safe(section.explicit_orig) %></dd><% end %>
                   <% if section.explicit_translation.present? %><dt class="col-sm-4 text-end">Explicit translation</dt>
-                  <dd class="col-sm-8"><%= section.explicit_translation.html_safe %></dd><% end %>
+                  <dd class="col-sm-8"><%= RichText.safe(section.explicit_translation) %></dd><% end %>
                   <% if section.explicitorig_transliteration.present? %><dt class="col-sm-4 text-end">Explicit transliteration</dt>
-                  <dd class="col-sm-8"><%= section.explicitorig_transliteration.html_safe %></dd><% end %>
+                  <dd class="col-sm-8"><%= RichText.safe(section.explicitorig_transliteration) %></dd><% end %>
                 <% end %>
 
                 <% if text.colophon_orig.present? %><dt class="col-sm-4 text-end">Colophon as in ms.</dt>
-                <dd class="col-sm-8"><% if text.colophon_pages_folios_to.present? %><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'f' : 'p' %>. <%= text.colophon_pages_folios_to %> <% end %><%= text.colophon_orig.try(:html_safe) %></dd><% end %>
+                <dd class="col-sm-8"><% if text.colophon_pages_folios_to.present? %><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'f' : 'p' %>. <%= text.colophon_pages_folios_to %> <% end %><%= RichText.safe(text.colophon_orig) %></dd><% end %>
                 <% if text.colophon_translation.present? %><dt class="col-sm-4 text-end">Colophon as in ms. translation</dt>
-                <dd class="col-sm-8"><%= text.colophon_translation.try(:html_safe) %></dd><% end %>
+                <dd class="col-sm-8"><%= RichText.safe(text.colophon_translation) %></dd><% end %>
                 <% if text.colophon_transliteration.present? %><dt class="col-sm-4 text-end">Colophon as in ms. transliteration</dt>
-                <dd class="col-sm-8"><%= text.colophon_transliteration.try(:html_safe) %></dd><% end %>
+                <dd class="col-sm-8"><%= RichText.safe(text.colophon_transliteration) %></dd><% end %>
 
               <div class="row my-3"></div>
               
@@ -132,14 +132,14 @@
               <% if text.extent.present? %><dt class="col-sm-3 text-end">Extent of text</dt>
               <dd class="col-sm-9"><%= text.extent %></dd><% end %>
               <% if text.notes.present? %><dt class="col-sm-3 text-end">Notes</dt>
-              <dd class="col-sm-9"><%= text.notes.html_safe %></dd><% end %>
+              <dd class="col-sm-9"><%= RichText.safe(text.notes) %></dd><% end %>
               <% if text.inventoried.present? %><dt class="col-sm-3 text-end">Inventoried by</dt>
               <dd class="col-sm-9"><% text.inventoried.each do |inv| %>
-                <p><%= inv.modern_source.try(:display_name_html_safe) %> <%= "<strong>Page reference: </strong>#{inv.specific_page}. ".html_safe if inv.specific_page.present? %><%= "<strong>Siglum: </strong>#{inv.siglum}.".html_safe if inv.siglum.present? %></p>
+                <p><%= inv.modern_source.try(:display_name_html_safe) %> <% if inv.specific_page.present? %><strong>Page reference: </strong><%= inv.specific_page %>. <% end %><% if inv.siglum.present? %><strong>Siglum: </strong><%= inv.siglum %>.<% end %></p>
               <% end %></dd><% end %>
               <% if text.edition_by.present? %><dt class="col-sm-3 text-end">Used for edition by</dt>
               <dd class="col-sm-9"><% text.edition_by.each do |inv| %>
-                <p><%= inv.modern_source.try(:display_name_html_safe) %> <%= "<strong>Page reference: </strong>#{inv.specific_page}. ".html_safe if inv.specific_page.present? %><%= "<strong>Siglum: </strong>#{inv.siglum}.".html_safe if inv.siglum.present? %></p>
+                <p><%= inv.modern_source.try(:display_name_html_safe) %> <% if inv.specific_page.present? %><strong>Page reference: </strong><%= inv.specific_page %>. <% end %><% if inv.siglum.present? %><strong>Siglum: </strong><%= inv.siglum %>.<% end %></p>
               <% end %></dd><% end %>
 
             <% end %>
@@ -209,25 +209,25 @@
               <% if section.section_name.present? %><dt class="col-sm-4 text-end mt-3">Section name</dt>
               <dd class="col-sm-8 mt-3"><%= section.section_name %></dd><% end %>
               <% if section.incipit_orig.present? %><dt class="col-sm-4 text-end">Incipit</dt>
-              <dd class="col-sm-8"><% if section.pages_folios_incipit.present? %><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'f' : 'p' %>. <%= section.pages_folios_incipit %> <% end %><%= section.incipit_orig.html_safe %></dd><% end %>
+              <dd class="col-sm-8"><% if section.pages_folios_incipit.present? %><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'f' : 'p' %>. <%= section.pages_folios_incipit %> <% end %><%= RichText.safe(section.incipit_orig) %></dd><% end %>
               <% if section.incipit_translation.present? %><dt class="col-sm-4 text-end">Incipit translation</dt>
-              <dd class="col-sm-8"><%= section.incipit_translation.html_safe %></dd><% end %>
+              <dd class="col-sm-8"><%= RichText.safe(section.incipit_translation) %></dd><% end %>
               <% if section.incipit_orig_transliteration.present? %><dt class="col-sm-4 text-end">Incipit transliteration</dt>
-              <dd class="col-sm-8"><%= section.incipit_orig_transliteration.html_safe %></dd><% end %>
+              <dd class="col-sm-8"><%= RichText.safe(section.incipit_orig_transliteration) %></dd><% end %>
               <% if section.explicit_orig.present? %><dt class="col-sm-4 text-end">Explicit</dt>
-              <dd class="col-sm-8"><% if section.pages_folios_explicit.present? %><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'f' : 'p' %>. <%= section.pages_folios_explicit %> <% end %><%= section.explicit_orig.html_safe %></dd><% end %>
+              <dd class="col-sm-8"><% if section.pages_folios_explicit.present? %><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'f' : 'p' %>. <%= section.pages_folios_explicit %> <% end %><%= RichText.safe(section.explicit_orig) %></dd><% end %>
               <% if section.explicit_translation.present? %><dt class="col-sm-4 text-end">Explicit translation</dt>
-              <dd class="col-sm-8"><%= section.explicit_translation.html_safe %></dd><% end %>
+              <dd class="col-sm-8"><%= RichText.safe(section.explicit_translation) %></dd><% end %>
               <% if section.explicitorig_transliteration.present? %><dt class="col-sm-4 text-end">Explicit transliteration</dt>
-              <dd class="col-sm-8"><%= section.explicitorig_transliteration.html_safe %></dd><% end %>
+              <dd class="col-sm-8"><%= RichText.safe(section.explicitorig_transliteration) %></dd><% end %>
             <% end %>
 
             <% if text.colophon_orig.present? %><dt class="col-sm-4 text-end">Colophon</dt>
-            <dd class="col-sm-8"><% if text.colophon_pages_folios_to.present? %><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'f' : 'p' %>. <%= text.colophon_pages_folios_to %> <% end %><%= text.colophon_orig %></dd><% end %>
+            <dd class="col-sm-8"><% if text.colophon_pages_folios_to.present? %><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'f' : 'p' %>. <%= text.colophon_pages_folios_to %> <% end %><%= RichText.safe(text.colophon_orig) %></dd><% end %>
             <% if text.colophon_translation.present? %><dt class="col-sm-4 text-end">Colophon as in ms. translation</dt>
-            <dd class="col-sm-8"><%= text.colophon_translation %></dd><% end %>
+            <dd class="col-sm-8"><%= RichText.safe(text.colophon_translation) %></dd><% end %>
             <% if text.colophon_transliteration.present? %><dt class="col-sm-4 text-end">Colophon as in ms. transliteration</dt>
-            <dd class="col-sm-8"><%= text.colophon_transliteration %></dd><% end %>
+            <dd class="col-sm-8"><%= RichText.safe(text.colophon_transliteration) %></dd><% end %>
 
           <div class="row my-3"></div>
 
@@ -237,14 +237,14 @@
           <% if text.extent.present? %><dt class="col-sm-3 text-end">Extent of text</dt>
           <dd class="col-sm-9"><%= text.extent %></dd><% end %>
           <% if text.notes.present? %><dt class="col-sm-3 text-end">Notes</dt>
-          <dd class="col-sm-9"><%= text.notes.html_safe %></dd><% end %>
+          <dd class="col-sm-9"><%= RichText.safe(text.notes) %></dd><% end %>
           <% if text.inventoried.present? %><dt class="col-sm-3 text-end">Inventoried by</dt>
           <dd class="col-sm-9"><% text.inventoried.each do |inv| %>
-            <p><%= inv.modern_source.try(:display_name_html_safe) %> <%= "#{inv.specific_page}. " if inv.specific_page.present? %><%= "<strong>Siglum: </strong>#{inv.siglum}.".html_safe if inv.siglum.present? %></p>
+            <p><%= inv.modern_source.try(:display_name_html_safe) %> <%= "#{inv.specific_page}. " if inv.specific_page.present? %><% if inv.siglum.present? %><strong>Siglum: </strong><%= inv.siglum %>.<% end %></p>
           <% end %></dd><% end %>
           <% if text.edition_by.present? %><dt class="col-sm-3 text-end">Used for edition by</dt>
           <dd class="col-sm-9"><% text.edition_by.each do |inv| %>
-            <p><%= inv.modern_source.try(:display_name_html_safe) %> <%= "<strong>Page reference: </strong>#{inv.specific_page}. ".html_safe if inv.specific_page.present? %><%= "<strong>Siglum: </strong>#{inv.siglum}.".html_safe if inv.siglum.present? %></p>
+            <p><%= inv.modern_source.try(:display_name_html_safe) %> <% if inv.specific_page.present? %><strong>Page reference: </strong><%= inv.specific_page %>. <% end %><% if inv.siglum.present? %><strong>Siglum: </strong><%= inv.siglum %>.<% end %></p>
           <% end %></dd><% end %>
 
         <% end %>
@@ -255,7 +255,7 @@
   <dl class="row">
     <% if manuscript.modern_source_references.present? %><dt class="col-sm-3 text-end">Bibliographic references</dt>
     <dd class="col-sm-9"><% manuscript.modern_source_references.each do |msr| %>
-      <p><%= msr.modern_source.try(:display_name_html_safe) %> <%= "#{msr.specific_page}. ".html_safe if msr.specific_page.present? %><%= "<strong>Siglum: </strong>#{msr.siglum}.".html_safe if msr.siglum.present? %></p>
+      <p><%= msr.modern_source.try(:display_name_html_safe) %> <%= "#{msr.specific_page}. " if msr.specific_page.present? %><% if msr.siglum.present? %><strong>Siglum: </strong><%= msr.siglum %>.<% end %></p>
     <% end %></dd><% end %>
     <% if manuscript.reproduction_urls.present? %><dt class="col-sm-3 text-end">Reproduction online</dt>
     <dd class="col-sm-9 link-buttons"><% manuscript.reproduction_urls.each do |link| %><%= link_to link.display_label, link.url, class: "btn btn-sm btn-outline-action", target: "_blank", rel: "noopener", title: link.url %><% end %></dd><% end %>

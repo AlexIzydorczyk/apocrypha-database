@@ -229,10 +229,6 @@
     return parseInt(num1) - parseInt(num2);
   };
 
-  function richTextRender(p) {
-    return p.value;
-  }
-
   // Manuscript links arrive as one "name<TAB>address" line per link (several lines when a
   // manuscript has several links, or an array of them on grouped rows)
   function namedLinks(value) {
@@ -245,6 +241,7 @@
 
   function namedLinkRenderer(p) {
     return namedLinks(p.value).map(link => {
+      if (!safeUrl(link.url)) return escapeHtml(link.name);
       const a = document.createElement("a");
       a.href = link.url;
       a.target = "_blank";
@@ -253,30 +250,6 @@
       a.textContent = link.name;
       return a.outerHTML;
     }).join(", ");
-  }
-
-  function linkRenderer(p) {
-    let to_return = [];
-    if(Array.isArray(p.value) && p.value.length > 0){
-      to_return = p.value.map(function(value) {
-        if(!value || value.length < 1){
-          return ""
-        }else{
-          let temp = document.createElement('a');
-          temp.href = value;
-          return "<a href='" + value + "' target='blank'>" + (p.display_text || temp.hostname) + "</a>"
-        }
-      });
-    } else {
-      if(!p.value || p.value.length < 1){
-        to_return = [""];
-      }else{
-        let temp = document.createElement('a');
-        temp.href = p.value;
-        to_return = ["<a href='" + p.value + "' target='blank'>" + (p.display_text || temp.hostname) + "</a>"];
-      };
-    }
-    return to_return.filter( s => s && s.length > 0 ).join(", ");
   }
 
   function onFilterTextBoxChanged() {
