@@ -7,6 +7,10 @@
 </div>
 <div id="languages_grid" class="ag-theme-alpine" style="height: 75vh; width:100%;"></div>
 
+<% languages.each do |language| %>
+  <%= button_to "Delete", language_path(language), method: :delete, class: "d-none", id: "delete_#{language.id}" %>
+<% end %>
+
 <% if user_signed_in? %>
   <%= render 'layouts/grid_save_state_js', record_type: "Language" %>
 <% end %>
@@ -17,11 +21,25 @@
 
   const columnDefs = [
     { headerName: "Language name", field: "language_name"},
-    { headerName: "Requires transliteration", field: "requires_transliteration", cellEditor: "agRichSelectCellEditor", cellEditorParams: { values: ["true", "false"]}, suppressColumnsToolPanel: true},
+    { headerName: "Requires transliteration", field: "requires_transliteration", suppressColumnsToolPanel: true, ...checkboxColumn(<%= current_user.adm_editor? %>) },
+    { headerName: "Used in", field: "used_in", editable: false, filter: "agTextColumnFilter", comparator: function (a, b, rowA, rowB) {
+      return rowA && rowB ? rowA.data.use_count - rowB.data.use_count : textCompare(a, b); // most used last
+    } },
     { headerName: "Actions", field: "links", pinned: "right", editable: false, suppressColumnsToolPanel: true, cellRenderer: function(links) {
-      return "<a href='" + links.value.edit + "?old_path=" + window.location.pathname + "' class='btn btn-outline-secondary btn-sm'>edit</a>"
+      return "<a href='" + links.value.edit + "?old_path=" + window.location.pathname + "' class='btn btn-outline-secondary btn-sm'>edit</a>" +
+        "<button type='button' class='btn btn-outline-danger btn-sm' onclick='deleteLanguage(" + links.data.id + ")'>delete</button>"
     } },
   ];
+
+  // A language that records still use can't be deleted: say where it is used instead.
+  function deleteLanguage(id) {
+    var row = gridOptions.api.getRowNode(String(id)).data, name = decodeEntities(row.language_name);
+    if (row.use_count > 0) {
+      alert(name + " can't be deleted because it is used in " + row.used_in + ".");
+    } else if (confirm("Delete the language " + name + "?")) {
+      document.getElementById("delete_" + id).click();
+    }
+  }
 
   <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
       JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
@@ -31,6 +49,8 @@
         id: grid_literal((language.id)),
         language_name: grid_text((language.language_name)),
         requires_transliteration: grid_text((language.requires_transliteration)),
+        used_in: Language.usage_text(@language_usage[language.id]),
+        use_count: (@language_usage[language.id] || {}).values.sum,
         links: {
           show: grid_text((language_path(language))),
           edit: grid_text((edit_language_path(language))),
@@ -44,6 +64,7 @@
     columnDefs: columnDefs,
     defaultColDef: defaultColDef,
     rowData: rowData,
+    getRowId: function (params) { return String(params.data.id); },
     onCellValueChanged: onCellValueChanged,
   };
 

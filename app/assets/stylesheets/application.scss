@@ -715,15 +715,16 @@ dt.text-end{
   // wrapped text (Research pages): normal line spacing
   .ag-cell-wrap-text, .ag-row-group .ag-cell-wrapper.ag-cell-wrap-text { line-height: 1.4; padding-top: 4px; padding-bottom: 4px; }
 
-  // buttons inside cells: small and flat
-  .ag-cell .btn-sm { font-size: 11.5px; line-height: 1; padding: .25rem .45rem; border-radius: 5px; box-shadow: none; vertical-align: middle; }
+  // buttons inside cells: small and flat, 20px tall and centred in the row. (Lined up with the
+  // text baseline they sat 3px low and the row cut off their bottom edge.)
+  .ag-cell .btn-sm {
+    font-size: 11.5px; line-height: 1; height: 20px; padding: 0 .45rem; border-radius: 5px; box-shadow: none;
+    display: inline-flex; align-items: center; justify-content: center; vertical-align: top; margin-top: 1px;
+  }
   .ag-cell .btn-outline-secondary { color: #4a4757; border-color: #D3CDC4; background: #fff; }
   .ag-cell .btn-outline-secondary:hover { color: var(--purple); border-color: var(--purple); background: rgba(61, 50, 117, .06); }
   // edit / delete / display as icons (gridSetup in additional.js turns the text buttons into these)
-  .ag-cell .btn-sm.icon-btn {
-    width: 24px; height: 22px; padding: 0; border: 1px solid transparent; background: transparent; border-radius: 5px;
-    font-size: 11.5px; display: inline-flex; align-items: center; justify-content: center;
-  }
+  .ag-cell .btn-sm.icon-btn { width: 24px; padding: 0; border: 1px solid transparent; background: transparent; }
   .ag-cell .btn-outline-secondary.icon-btn, .ag-cell .btn-outline-primary.icon-btn { color: #6A6676; }
   .ag-cell .btn-outline-secondary.icon-btn:hover, .ag-cell .btn-outline-primary.icon-btn:hover { color: var(--purple); background: rgba(61, 50, 117, .09); border-color: rgba(61, 50, 117, .2); }
   .ag-cell .btn-outline-danger.icon-btn { color: var(--orange); }
@@ -732,9 +733,19 @@ dt.text-end{
   // a web address shown as a link icon (VIAF, e-Clavis)
   .cell-link-icon { color: var(--purple); text-decoration: none; padding: 0 4px; }
   .cell-link-icon:hover { color: var(--orange); }
+  // yes/no columns (checkboxColumn in additional.js)
+  .ag-cell .grid-check { width: 14px; height: 14px; margin: 0; vertical-align: -2px; cursor: pointer; }
+  .grid-check-icon { color: var(--purple); }
 }
 // small pencil / swap buttons beside ids in the editors' grids
-.ag-theme-alpine.ag-theme-alpine .ag-cell .btn-sm.float-end { padding: .15rem .35rem; margin-left: 2px; }
+.ag-theme-alpine.ag-theme-alpine .ag-cell .btn-sm.float-end { padding: 0 .35rem; margin-left: 2px; }
+
+// ticked boxes and the outline around the field being typed in: the site's purple, not Bootstrap's blue
+.form-check-input:checked { background-color: var(--purple); border-color: var(--purple); }
+#login .form-check-input:checked { background-color: var(--orange); border-color: var(--orange); } // on the dark sign-in page
+.form-check-input:focus, .form-control:focus, .form-select:focus, .ts-wrapper.focus .ts-control {
+  border-color: rgba(61, 50, 117, .5); box-shadow: 0 0 0 3px rgba(61, 50, 117, .12);
+}
 
 // grid toolbars: search box with an icon, buttons on one 30px line
 .grid-toolbar { gap: 6px; align-items: center !important; }
