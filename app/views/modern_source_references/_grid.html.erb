@@ -39,7 +39,7 @@
     defaultColDef: defaultColDef,
     rowData: rowData,
     onCellValueChanged: onCellValueChanged,
-    sideBar: 'columns',
+    sideBar: { toolPanels: ['columns'], defaultToolPanel: null }, // the Columns panel starts closed
   };
 
   function onCellValueChanged(event){
@@ -65,6 +65,6 @@
   };
 
   const eGridDiv = document.querySelector('#modern_source_references_grid');
-  new agGrid.Grid(eGridDiv, gridOptions);
+  new agGrid.Grid(eGridDiv, gridSetup(gridOptions));
 
 </script>

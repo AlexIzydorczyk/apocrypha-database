@@ -73,7 +73,7 @@
     defaultColDef: defaultColDef,
     rowData: rowData,
     onCellValueChanged: onCellValueChanged,
-    sideBar: 'columns',
+    sideBar: { toolPanels: ['columns'], defaultToolPanel: null }, // the Columns panel starts closed
   };
 
   function onCellValueChanged(event){
@@ -83,7 +83,7 @@
 
   function onFilterTextBoxChanged() {
     gridOptions.api.setQuickFilter(
-      document.getElementById('filter-text-box').value
+      withoutAccents(document.getElementById('filter-text-box').value)
     );
   }
 
@@ -106,6 +106,6 @@
   };
 
   const eGridDiv = document.querySelector('#locations_grid');
-  new agGrid.Grid(eGridDiv, gridOptions);
+  new agGrid.Grid(eGridDiv, gridSetup(gridOptions));
   autoSizeAll(gridOptions, false)
 </script>

@@ -2,7 +2,7 @@
 
 <div class="row">
 	<%= form.hidden_field :content_id%>
-	<div class="form-group col-md-2 mb-2">
+	<div class="form-group col-md-4 mb-2">
 		<%= form.label "Location in ms.", style: "display: block" %>
 		<div class="input-group">
 			<span class="input-group-text bg-white"><%= text.find_manuscript.blank? || text.find_manuscript.is_folios ? 'ff' : 'p' %>.</span>
@@ -10,12 +10,12 @@
 		</div>
 	</div>
 	<%= fields_for(@language_references) do |lr| %>
-		<div class="form-group col-md-4 mb-2">
+		<div class="form-group col-md-3 mb-2">
 			<%= lr.label :id, "Language", style: "display: block" %>
 			<%= lr.collection_select :id, @languages, "id", "language_name", {selected: text.languages.map(&:id)}, {class: "form-control", multiple: true, placeholder: "Select or add"} %>
 		</div>
 	<% end %>
-	<div class="form-group col-md-4 mb-2">
+	<div class="form-group col-md-3 mb-2">
 		<%= form.label :writing_system_id %>
 		<%= form.collection_select :writing_system_id, WritingSystem.all, :id, :name, {}, {class: "form-control", "v-model": "writing_system_id"} %>
 	</div>

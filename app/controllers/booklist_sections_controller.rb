@@ -25,7 +25,7 @@ class BooklistSectionsController < ApplicationController
     apocrypha = @booklist_references.map(&:record).grep(Apocryphon).uniq
     @grid_title_texts = Title.where(id: apocrypha.flat_map { |a| [a.main_english_title_id, a.main_latin_title_id] }.compact).pluck(:id, :title_orig).to_h
     english, latin = helpers.english_id, helpers.latin_id
-    titles = Title.where(apocryphon_id: apocrypha.map(&:id), language_id: [english, latin]).order(:title_orig).pluck(:apocryphon_id, :language_id, :id, :title_orig)
+    titles = Title.where(apocryphon_id: apocrypha.map(&:id), language_id: [english, latin]).alphabetical_order(:title_orig).pluck(:apocryphon_id, :language_id, :id, :title_orig)
     @grid_other_titles = apocrypha.to_h do |a|
       others = ->(language, main_id) { titles.select { |ap, lang, id, _| ap == a.id && lang == language && id != main_id }.map(&:last) }
       [a.id, { english: others.(english, a.main_english_title_id), latin: others.(latin, a.main_latin_title_id) }]

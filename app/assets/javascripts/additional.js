@@ -218,6 +218,94 @@ function autoSizeAll(gridOpt, skipHeader) {
   gridOpt.columnApi.autoSizeColumns(allColumnIds, skipHeader);
 }
 
+// ---- Alphabetical order and searching that treat accented letters like their base letter ----
+// č sorts with c and é with e, instead of after z; searching "Ceske" finds "České". The rules are
+// fixed (English), so every visitor sees the same order whatever their browser language.
+var textCollator = new Intl.Collator('en');
+// shelfmarks with their numbers in number order: "Cod. 3" before "Cod. 10"
+var shelfmarkCollator = new Intl.Collator('en', { numeric: true });
+// letters that are not "base letter + accent" in Unicode, so normalize() leaves them as they are
+var LETTERS_WITHOUT_ACCENT = { 'ł': 'l', 'Ł': 'L', 'ø': 'o', 'Ø': 'O', 'đ': 'd', 'Đ': 'D', 'ð': 'd', 'Ð': 'D', 'ħ': 'h', 'Ħ': 'H', 'ı': 'i', 'æ': 'ae', 'Æ': 'AE', 'œ': 'oe', 'Œ': 'OE', 'ß': 'ss', 'þ': 'th', 'Þ': 'Th' };
+
+function withoutAccents(text) {
+  if (text == null) return text;
+  return text.toString().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[łŁøØđĐðÐħĦıæÆœŒßþÞ]/g, function (letter) { return LETTERS_WITHOUT_ACCENT[letter]; });
+}
+
+// Grid sort order: text alphabetically (as above); anything else as AG Grid's own default
+// comparison does it (blanks first, then plain < and >).
+function textCompare(a, b) {
+  if (typeof a === 'string' && typeof b === 'string') return textCollator.compare(a, b);
+  var aMissing = a == null, bMissing = b == null;
+  if (aMissing || bMissing) return aMissing && bMissing ? 0 : (aMissing ? -1 : 1);
+  if (a.toNumber) a = a.toNumber();
+  if (b.toNumber) b = b.toNumber();
+  return a > b ? 1 : (a < b ? -1 : 0);
+}
+
+function shelfmarkCompare(a, b) {
+  return typeof a === 'string' && typeof b === 'string' ? shelfmarkCollator.compare(a, b) : textCompare(a, b);
+}
+
+// How the column filters compare text: without case and accents
+function accentFreeText(text) {
+  return text == null ? null : withoutAccents(text.toString().toLowerCase());
+}
+
+// Every grid's options go through here before the grid is built:
+//   new agGrid.Grid(div, gridSetup(gridOptions))
+// - column sorting and the value lists in the filters use textCompare (columns with their own
+//   comparator, e.g. numberSort, keep it)
+// - the "Filter grid" box and the column text filters ignore accents (the box's text goes
+//   through withoutAccents in each grid's onFilterTextBoxChanged)
+function gridSetup(options) {
+  var defaults = options.defaultColDef = options.defaultColDef || {};
+  if (!defaults.comparator) defaults.comparator = textCompare;
+  if (!defaults.getQuickFilterText) {
+    defaults.getQuickFilterText = function (params) { return withoutAccents(params.value); };
+  }
+  (function eachColumn(defs) {
+    (defs || []).forEach(function (def) {
+      if (def.children) eachColumn(def.children);
+      else addAccentFreeFilter(def, defaults);
+    });
+  })(options.columnDefs);
+  if (options.autoGroupColumnDef) addAccentFreeFilter(options.autoGroupColumnDef, {});
+  return options;
+}
+
+function addAccentFreeFilter(column, defaults) {
+  var filter = 'filter' in column ? column.filter : defaults.filter;
+  var params = 'filterParams' in column ? column.filterParams : defaults.filterParams;
+  var textLike = function (f) { return f === true || f === 'agTextColumnFilter' || f === 'agSetColumnFilter'; };
+  var withFormatter = function (p) { return p && p.textFormatter ? p : Object.assign({}, p, { textFormatter: accentFreeText }); };
+  if (filter === 'agMultiColumnFilter') {
+    // the multi filter's default parts are a text filter and a value list
+    var parts = (params && params.filters) || [{ filter: 'agTextColumnFilter' }, { filter: 'agSetColumnFilter' }];
+    column.filterParams = Object.assign({}, params, {
+      filters: parts.map(function (part) {
+        return textLike(part.filter) ? Object.assign({}, part, { filterParams: withFormatter(part.filterParams) }) : part;
+      })
+    });
+  } else if (textLike(filter)) {
+    column.filterParams = withFormatter(params);
+  }
+}
+
+// First order of the grouped rows on the Research and Booklist excerpt grids: manuscripts by
+// repository city, then library, then shelfmark; any other grouping alphabetically.
+function initialGroupOrder(params) {
+  var a = params.nodeA, b = params.nodeB;
+  if (a.field == "manuscript.identification" && b.field == "manuscript.identification") {
+    var ma = a.allLeafChildren[0].data.manuscript, mb = b.allLeafChildren[0].data.manuscript;
+    return textCompare(ma.institution_city, mb.institution_city)
+      || textCompare(ma.institution_name, mb.institution_name)
+      || shelfmarkCompare(ma.shelfmark, mb.shelfmark);
+  }
+  return textCompare(a.key || '', b.key || '');
+}
+
 function onlyUnique(value, index, self) {
   return self.indexOf(value) == index;
 }

@@ -36,12 +36,12 @@
 								<% title_options = shared_options(:content_titles) do %>
 								<option></option>
 								<optgroup label="Apocryphal">
-									<%  Title.where(id: Apocryphon.all.map{ |a| a.main_latin_title_id.present? ? a.main_latin_title_id : (a.main_english_title_id.present? ? a.main_english_title_id : nil )}.compact).order('title_orig').each do |at| %>
+									<%  Title.where(id: Apocryphon.all.map{ |a| a.main_latin_title_id.present? ? a.main_latin_title_id : (a.main_english_title_id.present? ? a.main_english_title_id : nil )}.compact).alphabetical_order('title_orig').each do |at| %>
 										<option value="<%= at.id %>" ><%= at.title_orig %></option>
 									<% end %>
 								</optgroup>
 								<optgroup label="Non-Apocryphal">
-									<%  Title.where(apocryphon_id: nil).order('title_orig').all.each do |nt| %>
+									<%  Title.where(apocryphon_id: nil).alphabetical_order('title_orig').all.each do |nt| %>
 										<option value="<%= nt.id %>" ><%= nt.title_orig %></option>
 									<% end %>
 								</optgroup>
