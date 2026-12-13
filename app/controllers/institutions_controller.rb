@@ -49,8 +49,7 @@ class InstitutionsController < ApplicationController
     end
     ChangeLog.create(user_id: current_user.id, record_type: 'Institution', record_id: @institution.id, controller_name: 'institution', action_name: 'create') if saved
     if saved && !request.xhr?
-      # redirect_path = params[:manuscript_id].present? ? edit_manuscript_path(params[:manuscript_id]) : (params[:booklet_id].present? ? edit_manuscript_booklet_path(Booklet.find(params[:booklet_id]).manuscript, params[:booklet_id]) : institutions_path)
-      # redirect_to redirect_path, notice: "Institution was successfully created."
+      redirect_to @institution, notice: "Institution was created."
     elsif saved && request.xhr?
       render json: { new_url: institution_path(@institution), id: @institution.id }
     else
@@ -75,15 +74,15 @@ class InstitutionsController < ApplicationController
         b.update(genesis_location_id: @institution.location_id) if @institution.id == b.genesis_institution_id && @institution.location_id.present?
         b.update(genesis_religious_order_id: @institution.religious_order_id) if @institution.id == b.genesis_institution_id && @institution.religious_order_id.present?
       elsif params[:booklist_id].present?
-        bl = Booklist.find(params[:booklist_id]).
-        bl.update(location_id: @institution.location_id) if @institution.location_id.present?
-        bl.update(location_id: @institution.religious_order_id) if @institution.religious_order_id.present?
+        bl = Booklist.find(params[:booklist_id])
+        bl.update(location_id: @institution.location_id) if @institution.id == bl.institution_id && @institution.location_id.present?
+        bl.update(religious_order_id: @institution.religious_order_id) if @institution.id == bl.institution_id && @institution.religious_order_id.present?
       end
       ChangeLog.create(user_id: current_user.id, record_type: 'Institution', record_id: @institution.id, controller_name: 'institution', action_name: 'update')
       if request.xhr?
         render :json => { new_url: institution_path(@institution), id: @institution }  
       else
-        # redirect_to institutions_url, notice: "Institution was successfully updated."
+        redirect_to @institution, notice: "Institution was saved."
       end
     else
       render :edit, status: :unprocessable_entity

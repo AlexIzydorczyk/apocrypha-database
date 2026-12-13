@@ -34,8 +34,8 @@
     { headerName: "Manuscript: general features", children: [
       { headerName: "Material", headerTooltip: "Material", field: "manuscript.material", filter: null },
       { headerName: "No. of pp./ff.", headerTooltip: "No. of pp./ff.", field: "manuscript.leaf_page_no", filter: null },
-      { headerName: "Period from", headerTooltip: "Period from", field: "manuscript.date_from", comparator: numberSort, filter: 'agNumberColumnFilter', filterParams: {filterOptions: ['greaterThanOrEqual', 'lessThanOrEqual']}},
-      { headerName: "Period to", headerTooltip: "Period to", field: "manuscript.date_to", comparator: numberSort, filter: 'agNumberColumnFilter', filterParams: {filterOptions: ['lessThanOrEqual', 'greaterThanOrEqual']}},
+      { headerName: "Period from", headerTooltip: "Period from", field: "manuscript.date_from", comparator: numberSort, filter: PeriodFilter, filterParams: { bound: 'from' }},
+      { headerName: "Period to", headerTooltip: "Period to", field: "manuscript.date_to", comparator: numberSort, filter: PeriodFilter, filterParams: { bound: 'to' }},
       { headerName: "Year(s)", headerTooltip: "Year(s)", field: "manuscript.specific_date", comparator: numberSort, filter: 'agSetColumnFilter' },
       { headerName: "Content type", headerTooltip: "Content type", field: "manuscript.content_type" , filter: 'agSetColumnFilter' },
       { headerName: "Languages in ms.", headerTooltip: "Languages in ms.", field: "manuscript.languages"  },
@@ -45,8 +45,8 @@
       { headerName: "Booklet no.", headerTooltip: "Booklet no.", field: "booklet.booklet_no", filter: null },
       { headerName: "Pp./ff. in ms.", headerTooltip: "Pp./ff. in ms.", field: "booklet.pages_folios_from", filter: null },
       { headerName: "Content type", headerTooltip: "Content type", field: "booklet.content_type", filter: 'agSetColumnFilter' },
-      { headerName: "Period from", headerTooltip: "Period from", field: "booklet.date_from", comparator: numberSort, filter: 'agNumberColumnFilter', filterParams: {filterOptions: ['greaterThanOrEqual', 'lessThanOrEqual']}},
-      { headerName: "Period to", headerTooltip: "Period to", field: "booklet.date_to", comparator: numberSort, filter: 'agNumberColumnFilter', filterParams: {filterOptions: ['lessThanOrEqual', 'greaterThanOrEqual']}},
+      { headerName: "Period from", headerTooltip: "Period from", field: "booklet.date_from", comparator: numberSort, filter: PeriodFilter, filterParams: { bound: 'from' }},
+      { headerName: "Period to", headerTooltip: "Period to", field: "booklet.date_to", comparator: numberSort, filter: PeriodFilter, filterParams: { bound: 'to' }},
       { headerName: "Year(s)", headerTooltip: "Specific date", field: "booklet.specific_date", comparator: numberSort, filter: 'agNumberColumnFilter' },
     ]},
     { headerName: "Origin and provenance", children: [
@@ -75,8 +75,8 @@
     { headerName: "Apocryphon in ms.: general features", children: [
       { headerName: "Language", headerTooltip: "Language", field: "text.languages" },
       { headerName: "Pp/ff. in ms.", headerTooltip: "Ff./pp. in ms.", field: "text.text_pages_folios", filter: false },
-            { headerName: "Period from", headerTooltip: "Period from", field: "text.date_from", comparator: numberSort, filter: 'agNumberColumnFilter', filterParams: {filterOptions: ['greaterThanOrEqual', 'lessThanOrEqual']}},
-      { headerName: "Period to", headerTooltip: "Period to", field: "text.date_to", comparator: numberSort, filter: 'agNumberColumnFilter', filterParams: {filterOptions: ['lessThanOrEqual', 'greaterThanOrEqual']}},
+            { headerName: "Period from", headerTooltip: "Period from", field: "text.date_from", comparator: numberSort, filter: PeriodFilter, filterParams: { bound: 'from' }},
+      { headerName: "Period to", headerTooltip: "Period to", field: "text.date_to", comparator: numberSort, filter: PeriodFilter, filterParams: { bound: 'to' }},
       { headerName: "Year(s)", headerTooltip: "Specific date", field: "text.specific_date", comparator: numberSort, filter: 'agSetColumnFilter' },
       { headerName: "Columns", headerTooltip: "Columns", field: "text.no_columns", filter: null },
       { headerName: "Decoration", headerTooltip: "Decoration", field: "text.decoration", filter: 'agSetColumnFilter' },
@@ -109,8 +109,8 @@
     ]},
     { headerName: "Links", children: [
       { headerName: "e-Clavis", headerTooltip: "e-Clavis", field: "apocryphon.e_clavis_link", cellRenderer: linkRenderer, filter: 'agSetColumnFilter', aggFunc: "linkAgg" },
-      { headerName: "Reproduction online", headerTooltip: "Reproduction online", field: "manuscript.reproduction_online", cellRenderer: linkRenderer, filter: 'agSetColumnFilter', aggFunc: "linkAgg" },
-      { headerName: "Online databases", headerTooltip: "Online databases", field: "manuscript.manuscript_urls", cellRenderer: linkRenderer, filter: 'agSetColumnFilter', aggFunc: "linkAgg" },
+      { headerName: "Reproduction online", headerTooltip: "Reproduction online", field: "manuscript.reproduction_online", cellRenderer: namedLinkRenderer, filter: 'agSetColumnFilter', filterValueGetter: p => namedLinks(p.data && p.data.manuscript.reproduction_online).map(l => l.name), aggFunc: "linkAgg" },
+      { headerName: "Online databases", headerTooltip: "Online databases", field: "manuscript.manuscript_urls", cellRenderer: namedLinkRenderer, filter: 'agSetColumnFilter', filterValueGetter: p => namedLinks(p.data && p.data.manuscript.manuscript_urls).map(l => l.name), aggFunc: "linkAgg" },
       { headerName: "Ms. full descr.", headerTooltip: "Ms. full descr.", field: "manuscript.show_link", cellRenderer: linkRenderer, cellRendererParams: {display_text: "Open"}, aggFunc: "linkAgg" },
     ]},
     // { headerName: "Credits", children: [
@@ -231,6 +231,28 @@
 
   function richTextRender(p) {
     return p.value;
+  }
+
+  // Manuscript links arrive as one "name<TAB>address" line per link (several lines when a
+  // manuscript has several links, or an array of them on grouped rows)
+  function namedLinks(value) {
+    const seen = {};
+    return [].concat(value || []).join("\n").split("\n").filter(line => line && !seen[line] && (seen[line] = true)).map(line => {
+      const tab = line.indexOf("\t");
+      return tab < 0 ? { name: line, url: line } : { name: line.slice(0, tab), url: line.slice(tab + 1) };
+    });
+  }
+
+  function namedLinkRenderer(p) {
+    return namedLinks(p.value).map(link => {
+      const a = document.createElement("a");
+      a.href = link.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.title = link.url;
+      a.textContent = link.name;
+      return a.outerHTML;
+    }).join(", ");
   }
 
   function linkRenderer(p) {

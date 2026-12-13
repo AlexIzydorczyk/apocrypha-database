@@ -566,3 +566,23 @@ dt.text-end{
   dt { font-weight: 600; color: #4b5563; }
   dd p:last-child { margin-bottom: 0; }
 }
+
+// Manuscript page: links shown as named buttons ("e-codices", "Manuscriptorium", ...)
+.link-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+  align-items: flex-start;
+  margin-bottom: .375rem;
+}
+
+// Grid "Period from" / "Period to" filters (PeriodFilter in additional.js)
+.period-filter {
+  padding: .5rem;
+  min-width: 13rem;
+}
+
+// Manuscript edit page: on phones each link's name and address stack
+@media (max-width: 767.98px) {
+  .link-row > [class*="col"] { flex: 0 0 100%; max-width: 100%; margin-bottom: .375rem; }
+}

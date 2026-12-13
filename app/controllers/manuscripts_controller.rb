@@ -136,19 +136,8 @@ class ManuscriptsController < ApplicationController
       build_scribe_references_for new_set - @manuscript.compilers.ids, 'compiler'
     end
     
-    if params[:manuscript_urls].present?
-      new_set = params[:manuscript_urls].filter{ |url| url.present? }
-      ManuscriptUrl.where(manuscript_id: @manuscript.id, url_type: "database").where.not(url: new_set).destroy_all
-      (new_set - @manuscript.database_urls.map(&:url)).each{ |url| @manuscript.database_urls.build(url: url) }
-      @manuscript.save
-    end
-
-    if params[:reproduction_urls].present?
-      new_set = params[:reproduction_urls].filter{ |url| url.present? }
-      ManuscriptUrl.where(manuscript_id: @manuscript.id, url_type: "reproduction").where.not(url: new_set).destroy_all
-      (new_set - @manuscript.reproduction_urls.map(&:url)).each{ |url| @manuscript.reproduction_urls.build(url: url) }
-      @manuscript.save
-    end
+    save_links(params[:manuscript_urls], params[:manuscript_url_labels], "database") if params[:manuscript_urls].present?
+    save_links(params[:reproduction_urls], params[:reproduction_url_labels], "reproduction") if params[:reproduction_urls].present?
 
     if @manuscript.update(manuscript_params)
       ChangeLog.create(user_id: current_user.id, record_type: 'Manuscript', record_id: @manuscript.id, controller_name: 'manuscript', action_name: 'update')
@@ -205,6 +194,22 @@ class ManuscriptsController < ApplicationController
   end
 
   private
+    # The edit form's rows of links of one kind ("database" or "reproduction"): web addresses
+    # with the names on their buttons, in the form's order. Rows without an address are dropped;
+    # a link left without a name gets its site's name (ManuscriptUrl#before_save).
+    def save_links(urls, labels, url_type)
+      labels = Array(labels)
+      rows = Array(urls).each_with_index.filter_map { |url, i| [url, labels[i].to_s.strip] if url.present? }
+      existing = ManuscriptUrl.where(manuscript_id: @manuscript.id, url_type: url_type).to_a
+      existing.reject { |link| rows.any? { |url, _| url == link.url } }.each(&:destroy)
+      rows.each_with_index do |(url, label), position|
+        link = existing.find { |l| l.url == url } || ManuscriptUrl.new(manuscript_id: @manuscript.id, url_type: url_type, url: url)
+        link.label = label
+        link.index = position
+        link.save if link.changed?
+      end
+    end
+
 
   def set_manuscript
     @manuscript = Manuscript.find(params[:id])

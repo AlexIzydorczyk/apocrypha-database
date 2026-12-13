@@ -1,37 +1,53 @@
-
-
-<%= form_with(model: institution) do |form| %>
+<%# The institution's own edit/new page: the same fields as the institution dialogs. %>
+<%= form_with(model: institution, id: "institution-page-form") do |form| %>
   <% if institution.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(institution.errors.count, "error") %> prohibited this institution from being saved:</h2>
-
-      <ul>
+    <div class="alert alert-danger">
+      <p class="mb-1"><%= pluralize(institution.errors.count, "problem") %> stopped this institution from being saved:</p>
+      <ul class="mb-0">
         <% institution.errors.each do |error| %>
           <li><%= error.full_message %></li>
         <% end %>
       </ul>
     </div>
   <% end %>
-<div class="row">
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :name_alt, style: "display: block" %>
-	    <%= form.text_field :name_alt, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :name, style: "display: block" %>
-	    <%= form.text_field :name, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :name_transliteration, style: "display: block" %>
-	    <%= form.text_field :name_transliteration, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :location_id, style: "display: block" %>
-	    <%= form.text_field :location_id, class: "form-control" %>
-		</div>
-</div>
-  <div>
-    <%= form.submit "Submit", class: "btn btn-action mt-2" %>
+
+  <div class="row">
+    <div class="form-group col-md-6 mb-3">
+      <%= form.label :name, "Institution name", class: "form-label" %>
+      <%= form.text_field :name, class: "form-control", placeholder: "e.g., Bibliothèque municipale" %>
+    </div>
+    <div class="form-group col-md-6 mb-3">
+      <%= form.label :name_alt, "Alternative or local name", class: "form-label" %>
+      <%= form.text_field :name_alt, class: "form-control", placeholder: "e.g., Публичная библиотека" %>
+    </div>
+    <div class="form-group col-md-6 mb-3">
+      <%= form.label :writing_system_id, "Writing system of the name", class: "form-label" %>
+      <%= form.collection_select :writing_system_id, WritingSystem.all, :id, :name, {}, { class: "form-control" } %>
+    </div>
+    <div class="form-group col-md-6 mb-3">
+      <%= form.label :name_transliteration, "Transliteration (for names not in Latin script)", class: "form-label" %>
+      <%= form.text_field :name_transliteration, class: "form-control", placeholder: "e.g., Publichnaia biblioteka" %>
+    </div>
+    <div class="form-group col-md-6 mb-3">
+      <%= form.label :location_id, "Location", class: "form-label" %>
+      <%= form.collection_select :location_id, Location.all, :id, :city_region_country, { include_blank: true }, { class: "form-control", placeholder: "Select location" } %>
+    </div>
+    <div class="form-group col-md-6 mb-3">
+      <%= form.label :religious_order_id, "Religious order", class: "form-label" %>
+      <%= form.collection_select :religious_order_id, ReligiousOrder.all, :id, :order_name, { include_blank: true }, { class: "form-control", placeholder: "Select a religious order" } %>
+    </div>
+    <div class="form-group col-12 mb-3">
+      <%= form.label :notes, class: "form-label" %>
+      <%= form.text_area :notes, class: "form-control", rows: 3 %>
+    </div>
   </div>
+
+  <%= form.submit "Save", class: "btn btn-action" %>
 <% end %>
-	
+
+<script type="text/javascript">
+  $(function () {
+    new TomSelect("#institution-page-form #institution_location_id", ts_sort_text_asc_max_1);
+    new TomSelect("#institution-page-form #institution_religious_order_id", ts_sort_text_asc_max_1);
+  });
+</script>

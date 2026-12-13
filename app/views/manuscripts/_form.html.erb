@@ -19,6 +19,7 @@
 		<div class="d-flex">
 			<%= form.collection_select :institution_id, Institution.includes(:location).all, :id, :display_name_with_city_country, {selected: manuscript.institution_id, include_blank: true}, {class: "form-control", placeholder: "Select a repository"} %>
 			<button type="button" class="btn btn-outline-action ms-4" data-bs-toggle="modal" data-bs-target="#modal-0-new-institution-modal">New</button>
+			<%= render "institutions/edit_button", institution: manuscript.institution, select: "#manuscript_institution_id" %>
 		</div>
 	</div>
 	<div class="form-group col-md-6 mb-2">
@@ -160,6 +161,7 @@
 			<div class="d-flex">
 				<%= form.collection_select :genesis_institution_id, Institution.all, :id, :display_name, {selected: manuscript.genesis_institution_id, include_blank: true}, {class: "form-control", placeholder: "Select institution"} %>
 				<button type="button" class="btn btn-outline-action ms-4" data-bs-toggle="modal" data-bs-target="#modal-genesis_location0-new-institution-modal">New</button>
+				<%= render "institutions/edit_button", institution: manuscript.genesis_institution, select: "#manuscript_genesis_institution_id" %>
 			</div>
 		</div>
 		<div class="form-group col-md-6 mb-2" id="religious-order">
@@ -203,15 +205,20 @@
 	</div>
 </div>
 <div class="row">
+	<%# Each link has a name, shown on its button on the manuscript page instead of the full
+	    web address. Left empty, it is filled in from the site (e-codices, Manuscriptorium, ...). %>
 	<div class="form-group col-md-12 mb-2">
 		<label>Reproduction online</label>
 		<div id="urls">
-			<div v-for="(obj, index) in reproduction_urls" class="row mb-2">
-				<div class="col">
-					<input type="text" name="reproduction_urls[]" class="form-control me-2" v-model="obj.url" placeholder="URL">	
+			<div v-for="(obj, index) in reproduction_urls" class="row mb-2 link-row">
+				<div class="col-md-3">
+					<input type="text" name="reproduction_url_labels[]" class="form-control" v-model="obj.label" placeholder="Button name (automatic)" aria-label="Button name">
 				</div>
-				<div class="col-2">
-					<button type="button" v-show="index == reproduction_urls.length-1" class="btn btn-outline-action w-100" @click="addReproductionUrl">Add URL</button>	
+				<div class="col">
+					<input type="text" name="reproduction_urls[]" class="form-control me-2" v-model="obj.url" placeholder="URL" aria-label="URL">
+				</div>
+				<div class="col-md-2">
+					<button type="button" v-show="index == reproduction_urls.length-1" class="btn btn-outline-action w-100" @click="addReproductionUrl">Add URL</button>
 				</div>
 			</div>
 		</div>
@@ -219,12 +226,15 @@
 	<div class="form-group col-md-12 mb-2">
 		<label>Online databases</label>
 		<div id="urls">
-			<div v-for="(obj, index) in manuscript_urls" class="row mb-2">
-				<div class="col">
-					<input type="text" name="manuscript_urls[]" class="form-control me-2" v-model="obj.url" placeholder="URL">	
+			<div v-for="(obj, index) in manuscript_urls" class="row mb-2 link-row">
+				<div class="col-md-3">
+					<input type="text" name="manuscript_url_labels[]" class="form-control" v-model="obj.label" placeholder="Button name (automatic)" aria-label="Button name">
 				</div>
-				<div class="col-2">
-					<button type="button" v-show="index == manuscript_urls.length-1" class="btn btn-outline-action w-100" @click="addUrl">Add URL</button>	
+				<div class="col">
+					<input type="text" name="manuscript_urls[]" class="form-control me-2" v-model="obj.url" placeholder="URL" aria-label="URL">
+				</div>
+				<div class="col-md-2">
+					<button type="button" v-show="index == manuscript_urls.length-1" class="btn btn-outline-action w-100" @click="addUrl">Add URL</button>
 				</div>
 			</div>
 		</div>
