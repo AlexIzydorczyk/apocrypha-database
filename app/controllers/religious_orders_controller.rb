@@ -53,7 +53,7 @@ class ReligiousOrdersController < ApplicationController
       if request.xhr?
         render json: {id: @religious_order.id}  
       else
-        redirect_to religious_orders_url, notice: "Religious order was successfully updated."
+        redirect_to return_path || religious_orders_url, notice: "Religious order saved."
       end
     else
       render :edit, status: :unprocessable_entity
@@ -76,6 +76,6 @@ class ReligiousOrdersController < ApplicationController
     end
 
     def religious_order_params
-      params.require(:religious_order).permit(:order_name, :abbreviation)
+      params.require(:religious_order).permit(:order_name, :abbreviation, :notes)
     end
 end

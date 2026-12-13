@@ -26,7 +26,7 @@
 
 <script type="text/javascript" charset="utf-8">
 
-  const defaultColDef = {editable: true , sortable: true, filter: true,  resizable: true};
+  const defaultColDef = {editable: <%= user_signed_in? && current_user.adm_editor? %>, sortable: true, filter: true,  resizable: true};
 
   const columnDefs = [
         { headerName: "Publ. type", field: "source_type", editable: false, hide: true},

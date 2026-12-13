@@ -1,10 +1,2 @@
-<h1>Editing location</h1>
-
+<%= render "shared/edit_header", record: @location %>
 <%= render "form", location: @location %>
-
-<br>
-
-<div>
-  <%= link_to "Show this location", @location %> |
-  <%= link_to "Back to locations", locations_path %>
-</div>

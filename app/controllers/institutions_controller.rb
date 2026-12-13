@@ -82,7 +82,7 @@ class InstitutionsController < ApplicationController
       if request.xhr?
         render :json => { new_url: institution_path(@institution), id: @institution }  
       else
-        redirect_to @institution, notice: "Institution was saved."
+        redirect_to return_path || @institution, notice: "Institution saved."
       end
     else
       render :edit, status: :unprocessable_entity

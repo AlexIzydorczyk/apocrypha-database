@@ -108,7 +108,7 @@
       { headerName: "Notes", field: "text.notes", cellRenderer: richTextRender },      
     ]},
     { headerName: "Links", children: [
-      { headerName: "e-Clavis", headerTooltip: "e-Clavis", field: "apocryphon.e_clavis_link", cellRenderer: linkRenderer, filter: 'agSetColumnFilter', aggFunc: "linkAgg" },
+      { headerName: "e-Clavis", headerTooltip: "e-Clavis", field: "apocryphon.e_clavis_link", cellRenderer: linkRenderer, cellRendererParams: {display_text: "e-Clavis"}, filter: 'agSetColumnFilter', filterValueGetter: p => p.data && p.data.apocryphon.e_clavis_link ? "e-Clavis" : null, aggFunc: "linkAgg" },
       { headerName: "Reproduction online", headerTooltip: "Reproduction online", field: "manuscript.reproduction_online", cellRenderer: namedLinkRenderer, filter: 'agSetColumnFilter', filterValueGetter: p => namedLinks(p.data && p.data.manuscript.reproduction_online).map(l => l.name), aggFunc: "linkAgg" },
       { headerName: "Online databases", headerTooltip: "Online databases", field: "manuscript.manuscript_urls", cellRenderer: namedLinkRenderer, filter: 'agSetColumnFilter', filterValueGetter: p => namedLinks(p.data && p.data.manuscript.manuscript_urls).map(l => l.name), aggFunc: "linkAgg" },
       { headerName: "Ms. full descr.", headerTooltip: "Ms. full descr.", field: "manuscript.show_link", cellRenderer: linkRenderer, cellRendererParams: {display_text: "Open"}, aggFunc: "linkAgg" },

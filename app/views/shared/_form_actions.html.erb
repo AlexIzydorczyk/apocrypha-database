@@ -1,0 +1,6 @@
+<%# Save and Cancel at the bottom of an edit page. Cancel goes back to where the editor came from. %>
+<%= hidden_field_tag :old_path, return_path if return_path %>
+<div class="d-flex flex-wrap gap-2 mt-4 mb-5">
+  <%= form.submit "Save", class: "btn btn-action" %>
+  <%= link_to "Cancel", return_path || (polymorphic_path(form.object.class) rescue main_app.root_path), class: "btn btn-outline-action" %>
+</div>

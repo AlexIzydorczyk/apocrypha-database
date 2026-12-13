@@ -13,11 +13,14 @@
 
 <script type="text/javascript" charset="utf-8">
 
-  const defaultColDef = {editable: true , sortable: true, filter: true,  resizable: true};
+  const defaultColDef = {editable: <%= user_signed_in? && current_user.adm_editor? %>, sortable: true, filter: true,  resizable: true};
 
   const columnDefs = [
     { headerName: "Language name", field: "language_name"},
     { headerName: "Requires transliteration", field: "requires_transliteration", cellEditor: "agRichSelectCellEditor", cellEditorParams: { values: ["true", "false"]}, suppressColumnsToolPanel: true},
+    { headerName: "Actions", field: "links", pinned: "right", editable: false, suppressColumnsToolPanel: true, cellRenderer: function(links) {
+      return "<a href='" + links.value.edit + "?old_path=" + window.location.pathname + "' class='btn btn-outline-secondary btn-sm'>edit</a>"
+    } },
   ];
 
   <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as

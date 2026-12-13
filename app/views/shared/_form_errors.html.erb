@@ -1,0 +1,10 @@
+<% if record.errors.any? %>
+  <div class="alert alert-danger">
+    <p class="mb-1"><%= pluralize(record.errors.count, "problem") %> stopped this <%= record_kind(record.class)[:singular] %> from being saved:</p>
+    <ul class="mb-0">
+      <% record.errors.each do |error| %>
+        <li><%= error.full_message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

@@ -1,7 +1,7 @@
 class ApplicationController < ActionController::Base
 	before_action :authenticate_user!
 	skip_before_action :authenticate_user!, only: %i[ how_to_use about contact research ]
-	helper_method :grouped_people
+	helper_method :grouped_people, :return_path
 
 	def index
 	end
@@ -21,6 +21,13 @@ class ApplicationController < ActionController::Base
 	end
 
 	private
+
+	# Where an edit page goes back to after saving or cancelling: the grid the editor came from
+	# (?old_path=/people). Only paths on this site are accepted.
+	def return_path
+		path = params[:old_path].to_s
+		path if path.start_with?("/") && !path.start_with?("//")
+	end
 
 	# Contents can be added to a manuscript or a booklet; their forms send the parent's class name.
 	CONTENT_PARENT_TYPES = %w[Manuscript Booklet].freeze

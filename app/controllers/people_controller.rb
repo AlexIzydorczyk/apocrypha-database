@@ -58,7 +58,7 @@ class PeopleController < ApplicationController
       if request.xhr?
         render :json => {"status": "updated"}
         else
-        redirect_to people_url, notice: "Person was successfully updated."
+        redirect_to return_path || people_url, notice: "Person saved."
       end
     else
       render :edit, status: :unprocessable_entity

@@ -4,7 +4,7 @@
   Booklists
 </div>
 
-<h1>Booklists <%= button_to 'New booklist', booklists_path, class: "btn btn-action", params: { booklist: { booklist_type: "" } } if current_user.present? && current_user.adm_editor? %></h1>
+<h1>Booklists <%= button_to 'New booklist', booklists_path, class: "btn btn-action btn-new", params: { booklist: { booklist_type: "" } } if current_user.present? && current_user.adm_editor? %></h1>
 
 <div id="booklists">
     <%= render 'grid', booklists: @booklists %>

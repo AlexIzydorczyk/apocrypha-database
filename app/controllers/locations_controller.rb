@@ -55,7 +55,7 @@ class LocationsController < ApplicationController
       if request.xhr?
         render :json => {"status": "updated"}  
       else
-        redirect_to locations_url, notice: "Location was successfully updated."
+        redirect_to return_path || locations_url, notice: "Place saved."
       end
     else
       render :edit, status: :unprocessable_entity

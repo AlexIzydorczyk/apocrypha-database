@@ -1,65 +1,56 @@
+<%# A person's own edit page: the same fields as the person dialog. %>
+<%= form_with(model: person, id: "record-form") do |form| %>
+  <%= render "shared/form_errors", record: person %>
 
-
-<%= form_with(model: person) do |form| %>
-  <% if person.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(person.errors.count, "error") %> prohibited this person from being saved:</h2>
-
-      <ul>
-        <% person.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-<div class="row">
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :first_name, style: "display: block" %>
-	    <%= form.text_field :first_name, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :middle_name, style: "display: block" %>
-	    <%= form.text_field :middle_name, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :last_name, style: "display: block" %>
-	    <%= form.text_field :last_name, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :name_english, style: "display: block" %>
-	    <%= form.text_field :name_english, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :name_vernacular, style: "display: block" %>
-	    <%= form.text_field :name_vernacular, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :name_vernacular_transliteration, style: "display: block" %>
-	    <%= form.text_field :name_vernacular_transliteration, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :latin_name, style: "display: block" %>
-	    <%= form.text_field :latin_name, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :birth_date, style: "display: block" %>
-	    <%= form.text_field :birth_date, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :death_date, style: "display: block" %>
-	    <%= form.text_field :death_date, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :character, style: "display: block" %>
-	    <%= form.text_field :character, class: "form-control" %>
-		</div>
-  <div class="form-group col-4 mb-2">
-		    <%= form.label :viaf, style: "display: block" %>
-	    <%= form.text_field :viaf, class: "form-control" %>
-		</div>
-</div>
-  <div>
-    <%= form.submit "Submit", class: "btn btn-action mt-2" %>
+  <h2 class="form-section">Standard form</h2>
+  <div class="row">
+    <div class="col-6 col-md-2 mb-3"><%= form.label :prefix_vernacular, "Prefix", class: "form-label" %><%= form.text_field :prefix_vernacular, class: "form-control" %></div>
+    <div class="col-6 col-md-3 mb-3"><%= form.label :first_name_vernacular, "First name", class: "form-label" %><%= form.text_field :first_name_vernacular, class: "form-control" %></div>
+    <div class="col-6 col-md-2 mb-3"><%= form.label :middle_name_vernacular, "Middle name", class: "form-label" %><%= form.text_field :middle_name_vernacular, class: "form-control" %></div>
+    <div class="col-6 col-md-3 mb-3"><%= form.label :last_name_vernacular, "Last name", class: "form-label" %><%= form.text_field :last_name_vernacular, class: "form-control" %></div>
+    <div class="col-6 col-md-2 mb-3"><%= form.label :suffix_vernacular, "Suffix", class: "form-label" %><%= form.text_field :suffix_vernacular, class: "form-control" %></div>
   </div>
+
+  <h2 class="form-section">Alternative or local form</h2>
+  <div class="row">
+    <div class="col-12 col-md-4 mb-3">
+      <%= form.label :writing_system_id, "Writing system", class: "form-label" %>
+      <%= form.collection_select :writing_system_id, WritingSystem.all, :id, :name, { include_blank: true }, { class: "form-select" } %>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-6 col-md-2 mb-3"><%= form.label :prefix_english, "Prefix", class: "form-label" %><%= form.text_field :prefix_english, class: "form-control" %></div>
+    <div class="col-6 col-md-3 mb-3"><%= form.label :first_name_english, "First name", class: "form-label" %><%= form.text_field :first_name_english, class: "form-control" %></div>
+    <div class="col-6 col-md-2 mb-3"><%= form.label :middle_name_english, "Middle name", class: "form-label" %><%= form.text_field :middle_name_english, class: "form-control" %></div>
+    <div class="col-6 col-md-3 mb-3"><%= form.label :last_name_english, "Last name", class: "form-label" %><%= form.text_field :last_name_english, class: "form-control" %></div>
+    <div class="col-6 col-md-2 mb-3"><%= form.label :suffix_english, "Suffix", class: "form-label" %><%= form.text_field :suffix_english, class: "form-control" %></div>
+  </div>
+  <p class="form-hint">Transliteration, for names not written in the Latin alphabet:</p>
+  <div class="row">
+    <div class="col-6 col-md-2 mb-3"><%= form.label :prefix_transliteration, "Prefix", class: "form-label visually-hidden" %><%= form.text_field :prefix_transliteration, class: "form-control", placeholder: "Prefix" %></div>
+    <div class="col-6 col-md-3 mb-3"><%= form.label :first_name_transliteration, "First name (transliteration)", class: "form-label visually-hidden" %><%= form.text_field :first_name_transliteration, class: "form-control", placeholder: "First name" %></div>
+    <div class="col-6 col-md-2 mb-3"><%= form.label :middle_name_transliteration, "Middle name (transliteration)", class: "form-label visually-hidden" %><%= form.text_field :middle_name_transliteration, class: "form-control", placeholder: "Middle name" %></div>
+    <div class="col-6 col-md-3 mb-3"><%= form.label :last_name_transliteration, "Last name (transliteration)", class: "form-label visually-hidden" %><%= form.text_field :last_name_transliteration, class: "form-control", placeholder: "Last name" %></div>
+    <div class="col-6 col-md-2 mb-3"><%= form.label :suffix_transliteration, "Suffix (transliteration)", class: "form-label visually-hidden" %><%= form.text_field :suffix_transliteration, class: "form-control", placeholder: "Suffix" %></div>
+  </div>
+
+  <h2 class="form-section">Dates and authority record</h2>
+  <div class="row">
+    <div class="col-6 col-md-3 mb-3">
+      <%= form.label :birth_date, "Born (year)", class: "form-label" %>
+      <%= form.text_field :birth_date, class: "form-control", inputmode: "numeric" %>
+      <div class="form-check mt-1"><%= form.check_box :birth_date_exact, class: "form-check-input" %><%= form.label :birth_date_exact, "Exact year", class: "form-check-label" %></div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+      <%= form.label :death_date, "Died (year)", class: "form-label" %>
+      <%= form.text_field :death_date, class: "form-control", inputmode: "numeric" %>
+      <div class="form-check mt-1"><%= form.check_box :death_date_exact, class: "form-check-input" %><%= form.label :death_date_exact, "Exact year", class: "form-check-label" %></div>
+    </div>
+    <div class="col-12 col-md-6 mb-3">
+      <%= form.label :viaf, "VIAF (Virtual International Authority File)", class: "form-label" %>
+      <%= form.text_field :viaf, class: "form-control", placeholder: "https://viaf.org/viaf/…" %>
+    </div>
+  </div>
+
+  <%= render "shared/form_actions", form: form %>
 <% end %>
-	

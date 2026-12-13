@@ -4,7 +4,7 @@
   A list of apocrypha
 </div>
 
-<h1>A list of apocrypha <%= button_to 'New Apocryphon', apocrypha_path, class: "btn btn-action", params: { apocryphon: { apocryphon_no: "" } } if current_user.present? && current_user.adm_editor? %></h1>
+<h1>A list of apocrypha <%= button_to 'New Apocryphon', apocrypha_path, class: "btn btn-action btn-new", params: { apocryphon: { apocryphon_no: "" } } if current_user.present? && current_user.adm_editor? %></h1>
 
 <div id="apocrypha">
     <%= render 'grid', apocrypha: @apocrypha %>
