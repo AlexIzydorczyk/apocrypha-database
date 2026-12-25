@@ -6,6 +6,7 @@
 
   <body>
     <%= render '/layouts/navbar' %>
+    <%= render '/layouts/page_libraries' %>
     <main class="<%= 'container-fluid ms-0 my-2 px-3 pb-5 mb-5' unless controller_name == 'application' %>" style="min-height: calc(100vh - 107px - 47px);">
       <%= yield %>
     </main>

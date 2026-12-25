@@ -65,22 +65,26 @@
   <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
       JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
   <%
-    grid_rows = @queries.flat_map do |key, value|
+    # Rows are the same for every viewer and are reused until the data changes (GridCache).
+    rows_json = GridCache.fetch("booklist_sections") do
+    records, title_texts, other_titles = grid_records
+    new_booklist_reference, new_booklist_section, new_apocryphon = BooklistReference.new, BooklistSection.new, Apocryphon.new
+    grid_rows = records.flat_map do |key, value|
       value.map do |rec|
-        br = key == :booklist_references ? rec : @new_booklist_reference
-        apocryphon = br.record_type == 'Apocryphon' ? br.record : @new_apocryphon
-        bs = key == :booklist_sections ? rec : ( key == :booklist_references ? br.booklist_section : @new_booklist_section)
-        bl = key == :booklists ? rec : ( key == :booklist_references ? br.booklist_section.booklist : ( key == :booklist_sections ? bs.booklist : @new_booklist_section))
+        br = key == :booklist_references ? rec : new_booklist_reference
+        apocryphon = br.record_type == 'Apocryphon' ? br.record : new_apocryphon
+        bs = key == :booklist_sections ? rec : ( key == :booklist_references ? br.booklist_section : new_booklist_section)
+        bl = key == :booklists ? rec : ( key == :booklist_references ? br.booklist_section.booklist : ( key == :booklist_sections ? bs.booklist : new_booklist_section))
         {
           apocryphon: {
             **(apocryphon.id ? { id: apocryphon.id } : {}),
             apocryphon_no: grid_text((apocryphon.apocryphon_no.html_safe)),
-            main_english_title: grid_text((@grid_title_texts[apocryphon.main_english_title_id].try(:html_safe) if apocryphon.id.present?)),
-            other_english_titles: grid_text((@grid_other_titles[apocryphon.id][:english].map{ |t| t.html_safe }.join(', ').html_safe if apocryphon.id.present?)),
-            main_latin_title: grid_text((@grid_title_texts[apocryphon.main_latin_title_id].try(:html_safe) if apocryphon.id.present?)),
-            other_latin_titles: grid_text((@grid_other_titles[apocryphon.id][:latin].map{ |t| t.html_safe }.join(', ').html_safe if apocryphon.id.present?)),
-            all_english_titles: grid_literal((apocryphon.id.present? ? [@grid_title_texts[apocryphon.main_english_title_id], @grid_other_titles[apocryphon.id][:english].map{ |t| t.html_safe }].flatten.to_json.html_safe : "[]")),
-            all_latin_titles: grid_literal((apocryphon.id.present? ? [@grid_title_texts[apocryphon.main_latin_title_id], @grid_other_titles[apocryphon.id][:latin].map{ |t| t.html_safe }].flatten.to_json.html_safe : "[]")),
+            main_english_title: grid_text((title_texts[apocryphon.main_english_title_id].try(:html_safe) if apocryphon.id.present?)),
+            other_english_titles: grid_text((other_titles[apocryphon.id][:english].map{ |t| t.html_safe }.join(', ').html_safe if apocryphon.id.present?)),
+            main_latin_title: grid_text((title_texts[apocryphon.main_latin_title_id].try(:html_safe) if apocryphon.id.present?)),
+            other_latin_titles: grid_text((other_titles[apocryphon.id][:latin].map{ |t| t.html_safe }.join(', ').html_safe if apocryphon.id.present?)),
+            all_english_titles: grid_literal((apocryphon.id.present? ? [title_texts[apocryphon.main_english_title_id], other_titles[apocryphon.id][:english].map{ |t| t.html_safe }].flatten.to_json.html_safe : "[]")),
+            all_latin_titles: grid_literal((apocryphon.id.present? ? [title_texts[apocryphon.main_latin_title_id], other_titles[apocryphon.id][:latin].map{ |t| t.html_safe }].flatten.to_json.html_safe : "[]")),
             e_clavis_link: grid_text((apocryphon.e_clavis_link.html_safe)),
           },
           excerpt: {
@@ -130,8 +134,10 @@
         }
       end
     end
+    grid_json(grid_rows)
+    end
   %>
-  const rowData = <%= grid_json(grid_rows) %>;
+  const rowData = <%= rows_json.html_safe %>;
 
 
   const gridOptions = {

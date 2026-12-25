@@ -1,5 +1,6 @@
 class UserGridStatesController < ApplicationController
 	skip_before_action :authenticate_user!, only: %i[ get ]
+	skip_around_action :mark_data_changed # changes nothing the grids show
 	# Shared views (the View options list) are managed by admins; anyone signed in can save their own grid.
 	before_action :allow_for_admin, only: %i[ sort set_default ]
 

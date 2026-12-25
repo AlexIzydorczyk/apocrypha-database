@@ -54,6 +54,8 @@
   <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
       JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
   <%
+    # Rows are the same for every viewer and are reused until the data changes (GridCache).
+    rows_json = GridCache.fetch("people") do
     grid_rows = people.map do |person|
       {
         id: grid_literal((person.id)),
@@ -82,8 +84,10 @@
         },
       }
     end
+    grid_json(grid_rows)
+    end
   %>
-  const rowData = <%= grid_json(grid_rows) %>;
+  const rowData = <%= rows_json.html_safe %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

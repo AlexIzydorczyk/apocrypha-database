@@ -125,6 +125,7 @@ footer {
   background-color: var(--blue);
 }
 // -------------- icons (Font Awesome Free 6) -----------
+// Only the icons in use are included: after using a new one, run bin/update-icons.
 // The site was built with a Font Awesome Pro kit. These icons are used in the "regular"
 // style, which the free version only has as solid, so show them solid rather than blank.
 .far, .fa-regular {
