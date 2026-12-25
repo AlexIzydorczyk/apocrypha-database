@@ -1,8 +1,12 @@
 # /mcp: lets Claude (or any MCP client) query the research tables. No sign-in, read-only.
 # See "Asking questions with Claude" in README.md, and ResearchDatabase for how it is kept safe.
 #
+# Every query is logged with what is known about who sent it: see McpRequest.
+#
 # Not an ApplicationController: that one requires a sign-in, and clears the grid cache on every POST.
 class McpController < ActionController::API
+  wrap_parameters false
+
   SITE = "https://apocrypharius.com".freeze
 
   INSTRUCTIONS = <<~TEXT.freeze
@@ -56,9 +60,11 @@ class McpController < ActionController::API
                    "returns JSON: columns, rows (lists in column order), total_rows, and truncated. Call database_guide " \
                    "first. Limits: #{ResearchDatabase::TIMEOUT} seconds, #{ResearchDatabase::MAX_ROWS} rows and about " \
                    "#{ResearchDatabase::MAX_CHARACTERS / 1000},000 characters per call. If truncated is true, total_rows " \
-                   "says how many rows there are (null if unknown): aggregate, select fewer columns, or page with ORDER BY and OFFSET.",
+                   "says how many rows there are (null if unknown): aggregate, select fewer columns, or page with ORDER BY and OFFSET. " \
+                   "Queries are logged so the site's editors can improve the database and its guide.",
       input_schema: {
         properties: {
+          question: { type: "string", description: "The question this query helps answer, in one short sentence. Use the same wording for every query about that question. It is logged, so leave out names of, and personal details about, the person asking." },
           sql: { type: "string", description: "One SELECT statement" },
           max_rows: { type: "integer", minimum: 1, maximum: ResearchDatabase::MAX_ROWS, description: "Most rows to return (default #{ResearchDatabase::DEFAULT_ROWS})" },
         },
@@ -86,7 +92,10 @@ class McpController < ActionController::API
   def handle
     return render(plain: visitor_note) if request.get? && request.headers["Accept"].to_s.include?("text/html")
 
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC, :millisecond)
     status, headers, body = TRANSPORT.handle_request(request)
+    McpRequest.record(request, Array(body).join, Process.clock_gettime(Process::CLOCK_MONOTONIC, :millisecond) - started)
+
     headers = headers.transform_keys(&:downcase)
     self.status = status
     self.content_type = headers.delete("content-type") || "application/json"
@@ -96,10 +105,17 @@ class McpController < ActionController::API
 
   private
 
+  # Keeps the queries themselves out of the web server's log; McpRequest has them.
+  def append_info_to_payload(payload)
+    super
+    payload[:params] = { "method" => request.filtered_parameters["method"].to_s.truncate(50) }
+  end
+
   # For someone who opens the address in a browser.
   def visitor_note
     "This address is for Claude, not for a browser.\n\n" \
       "To ask Claude questions about the Apocrypharius database, open Claude's connector settings, choose\n" \
-      "\"Add custom connector\", and paste #{SITE}/mcp as the address. No sign-in is needed.\n"
+      "\"Add custom connector\", and paste #{SITE}/mcp as the address. No sign-in is needed.\n\n" \
+      "Queries are logged, with the address and program they came from, to improve the database.\n"
   end
 end

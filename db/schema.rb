@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_12_13_050000) do
+ActiveRecord::Schema.define(version: 2026_12_25_180000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -265,6 +265,24 @@ ActiveRecord::Schema.define(version: 2026_12_13_050000) do
     t.index ["genesis_location_id"], name: "index_manuscripts_on_genesis_location_id"
     t.index ["genesis_religious_order_id"], name: "index_manuscripts_on_genesis_religious_order_id"
     t.index ["institution_id"], name: "index_manuscripts_on_institution_id"
+  end
+
+  create_table "mcp_requests", force: :cascade do |t|
+    t.datetime "created_at", precision: 6, null: false
+    t.string "action", null: false
+    t.text "question"
+    t.text "query"
+    t.integer "rows_returned"
+    t.bigint "rows_total"
+    t.text "error"
+    t.integer "duration_ms"
+    t.integer "response_characters"
+    t.string "client_name"
+    t.string "client_version"
+    t.string "protocol_version"
+    t.string "user_agent"
+    t.string "ip_address"
+    t.jsonb "details", default: {}, null: false
   end
 
   create_table "modern_source_references", force: :cascade do |t|

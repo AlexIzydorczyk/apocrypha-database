@@ -62,6 +62,26 @@ Where things are:
 - `bin/setup-mcp-reader` makes the database login the queries run as. Run it again after adding a
   table that Claude should read. A new table with private data must first go in its `PRIVATE_TABLES`.
 
+### The query log
+
+Every query is kept in the table `mcp_requests`: the SQL, the question behind it in Claude's words, how long it
+took, how many rows came back, any error, and which program and IP address it came from. `app/models/mcp_request.rb`
+explains each column. The newest 50,000 are kept, for at most a year. Claude itself can't read this table.
+
+For Claude Code the IP address is the person's own. For claude.ai and the Claude apps it is Anthropic's, and
+nothing they send says who the person is.
+
+To look at it, run this on the server as `deploy`:
+
+```sh
+psql apocrypha-database -c "SELECT created_at, client_name, ip_address, question, rows_total, duration_ms, error FROM mcp_requests WHERE action = 'run_query' ORDER BY id DESC LIMIT 30"
+```
+
+Use `ORDER BY duration_ms DESC` for the slowest, or add `AND error IS NOT NULL` for the ones that failed. Add
+`query` to the columns to see the SQL.
+
+### Switching it off, and setting up a new server
+
 To switch it off at once, run this on the server as `deploy`; `ALTER ROLE mcp_reader LOGIN` switches it back on:
 
 ```sh
