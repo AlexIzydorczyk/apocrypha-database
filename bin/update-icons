@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+// Builds the site's icon font from Font Awesome Free, with only the icons the site uses.
+//
+// Run it after using a new icon (e.g. "fa-solid fa-book") anywhere in app/, then commit what changed:
+//
+//     bin/update-icons        (needs Node.js)
+//
+// The full set is about 180 KB, which every visitor had to download before seeing any icon; this is
+// a few KB. An icon that isn't in Font Awesome Free is listed as missing. Icon names must be written
+// out in full in the code: a name put together from pieces isn't found.
+const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
+
+const VERSION = "6.7.2";
+const APP = path.join(__dirname, "..", "app");
+const STYLESHEET = path.join(APP, "assets/stylesheets/icons.scss");
+const FONTS = { "fa-solid-900": 900, "fa-regular-400": 400 };
+
+const packages = fs.mkdtempSync(path.join(os.tmpdir(), "icons-"));
+execFileSync("npm", ["install", "--silent", "--no-audit", "--no-fund", "--ignore-scripts", "--prefix", packages,
+  `@fortawesome/fontawesome-free@${VERSION}`, "subset-font@2"], { stdio: "inherit" });
+const fontAwesome = path.join(packages, "node_modules/@fortawesome/fontawesome-free");
+const subsetFont = require(path.join(packages, "node_modules/subset-font"));
+
+const code = fs.readdirSync(APP, { recursive: true }).map((name) => path.join(APP, name))
+  .filter((file) => /\.(erb|rb|js|scss|css)$/.test(file) && file !== STYLESHEET)
+  .map((file) => fs.readFileSync(file, "utf8")).join("\n");
+const names = new Set(code.match(/\bfa-[a-z0-9-]+/g));
+const characters = new Set([...code.matchAll(/"\\([0-9a-f]{2,4})"/g)].map((match) => parseInt(match[1], 16)));
+
+// Font Awesome's own rules, without the brand icons, the names for old versions, and unused icons.
+let css = fs.readFileSync(path.join(fontAwesome, "css/all.css"), "utf8");
+const position = (text) => {
+  if (!css.includes(text)) throw new Error(`Font Awesome's stylesheet has changed: no ${JSON.stringify(text)}`);
+  return css.indexOf(text);
+};
+css = css.slice(0, position(":root, :host {\n  --fa-style-family-brands")) + css.slice(position(":root, :host {\n  --fa-style-family-classic"));
+for (const rule of [".far,\n.fa-regular {\n  font-weight: 400;", ".fas,\n.fa-solid {\n  font-weight: 900;"]) position(rule);
+css = css.replace(/@font-face \{[^}]*\}\n*/g, "");
+const kept = new Set();
+css = css.replace(/((?:\.fa-[a-z0-9-]+,?\s*)+)\{\s*--fa: "\\([0-9a-f]+)";?\s*\}\n*/g, (rule, selectors, character) => {
+  const used = selectors.match(/fa-[a-z0-9-]+/g).filter((name) => names.has(name));
+  used.forEach((name) => kept.add(name));
+  if (used.length) characters.add(parseInt(character, 16));
+  return used.length ? rule : "";
+});
+
+(async () => {
+  let faces = "";
+  for (const [name, weight] of Object.entries(FONTS)) {
+    const full = fs.readFileSync(path.join(fontAwesome, "webfonts", `${name}.ttf`));
+    const small = await subsetFont(full, String.fromCodePoint(...characters), { targetFormat: "woff2" });
+    fs.writeFileSync(path.join(APP, "assets/fonts", `${name}.woff2`), small);
+    faces += `@font-face {\n  font-family: 'Font Awesome 6 Free';\n  font-style: normal;\n  font-weight: ${weight};\n` +
+      `  font-display: block;\n  src: font-url('${name}.woff2') format('woff2');\n}\n`;
+  }
+  const end = css.indexOf("*/") + 2;
+  fs.writeFileSync(STYLESHEET, "// Made by bin/update-icons: don't edit by hand. Only the icons used in app/ are included.\n" +
+    `${css.slice(0, end)}\n${faces}${css.slice(end).trim()}\n`);
+  fs.rmSync(packages, { recursive: true });
+
+  console.log(`${kept.size} icons: ${[...kept].sort().join(" ")}`);
+  const defined = css + fs.readFileSync(path.join(APP, "assets/stylesheets/application.scss"), "utf8");
+  const missing = [...names].filter((name) => !(name in FONTS) && !new RegExp(`\\.${name}(?![a-z0-9-])`).test(defined));
+  if (missing.length) { console.log(`Not in Font Awesome Free ${VERSION}: ${missing.join(" ")}`); process.exitCode = 1; }
+})();

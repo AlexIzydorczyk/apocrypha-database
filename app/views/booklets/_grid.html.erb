@@ -5,6 +5,7 @@
 
   const defaultColDef = {editable: <%= user_signed_in? && current_user.adm_editor? %>, sortable: true, filter: true,  resizable: true};
 
+  <% locations = Location.all.map { |l| [l.id, l.city_region_country] } %>
   const columnDefs = [
         { headerName: "Manuscript", field: "manuscript_census_no", rowGroup: true, hide: true, },
         { headerName: "Booklet no", field: "booklet_no", hide: true, editable: false },
@@ -14,7 +15,7 @@
         { headerName: "Date to", field: "date_to" },
         { headerName: "Content type", field: "content_type", cellEditor: 'agRichSelectCellEditor', cellEditorParams: { values: <%= Booklet.pluck(:content_type).uniq.select{ |t| t.present? }.to_json.html_safe %> }},
         { headerName: "Specific date", field: "specific_date", hide: true },
-        { headerName: "Genesis location", field: "genesis_location_id", cellEditor: 'agRichSelectCellEditor', cellEditorParams: { values: <%= Location.all.map(&:city_region_country).to_json.html_safe %> }, valueGetter: locationGetter, valueSetter: locationSetter },
+        { headerName: "Genesis location", field: "genesis_location_id", cellEditor: 'agRichSelectCellEditor', cellEditorParams: { values: <%= locations.map(&:last).to_json.html_safe %> }, valueGetter: locationGetter, valueSetter: locationSetter },
         { headerName: "Genesis institution", field: "genesis_institution_id", cellEditor: 'agRichSelectCellEditor', cellEditorParams: { values: <%= Institution.pluck(:name).to_json.html_safe %> }, valueGetter: institutionGetter, valueSetter: institutionSetter  },
         { headerName: "Genesis religious order", field: "genesis_religious_order_id", cellEditor: 'agRichSelectCellEditor', cellEditorParams: { values: <%= ReligiousOrder.pluck(:order_name).to_json.html_safe %> }, valueGetter: religiousOrderGetter, valueSetter: religiousOrderSetter  },
         { headerName: "Actions", field: "links", editable: false, cellRenderer: function(links) {
@@ -23,10 +24,10 @@
   ];
 
   function locationGetter(params) {
-    return params.data ? <%= Location.all.map{ |l| [l.id, l.city_region_country] }.to_h.to_json.html_safe %>[params.data.genesis_location_id] : ''
+    return params.data ? <%= locations.to_h.to_json.html_safe %>[params.data.genesis_location_id] : ''
   }
   function locationSetter(params) {
-    params.data.genesis_location_id = <%= Location.all.map{ |l| [l.city_region_country, l.id] }.to_h.to_json.html_safe %>[params.newValue]
+    params.data.genesis_location_id = <%= locations.map(&:reverse).to_h.to_json.html_safe %>[params.newValue]
   }
   function institutionGetter(params) {
     return params.data ? <%= Institution.pluck(:id, :name).to_h.to_json.html_safe %>[params.data.genesis_institution_id] : ''
@@ -44,6 +45,8 @@
   <%# Grid rows are built here and written as JSON (escaped for a <script> block), not as
       JavaScript text: values with quotes, backticks or line breaks can't break the page. %>
   <%
+    # Rows are the same for every viewer and are reused until the data changes (GridCache).
+    rows_json = GridCache.fetch("booklets") do
     grid_rows = booklets.map do |booklet|
       {
         id: grid_literal((booklet.id)),
@@ -64,8 +67,10 @@
         },
       }
     end
+    grid_json(grid_rows)
+    end
   %>
-  const rowData = <%= grid_json(grid_rows) %>;
+  const rowData = <%= rows_json.html_safe %>;
 
   const gridOptions = {
     columnDefs: columnDefs,

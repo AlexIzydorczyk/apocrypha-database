@@ -1,0 +1,26 @@
+<%# Libraries that only some pages use, loaded only there (see page_libraries). They come after the
+    navigation bar so that it shows straight away: AG Grid alone is 600 KB. %>
+<% libs = page_libraries(content_for(:layout)) %>
+<% if libs.include?(:jquery_form) %>
+<%# jQuery Form 3.51 (identical to the jquery-form/form release, which was loaded from malsup.github.io) %>
+<%= javascript_include_tag "jquery.form" %>
+<% end %>
+<% if libs.include?(:vue) %>
+<%= javascript_include_tag "vue.min" %>
+<% end %>
+<% if libs.include?(:jquery_ui) %>
+<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+<% end %>
+<% if libs.include?(:ag_grid) %>
+<%# DOMPurify 3.4.18 (npm, checksum-verified): cleans formatted text before grids show it %>
+<%= javascript_include_tag "purify.min" %>
+<%# preload_links_header: false, so it doesn't compete with what the page needs first %>
+<%= javascript_include_tag ag_grid_source, preload_links_header: false %>
+<% end %>
+<% if libs.include?(:tom_select) %>
+<%= javascript_include_tag "tom-select.complete.min" %>
+<% end %>
+<% if libs.include?(:trix) %>
+<%= javascript_include_tag "trix" %>
+<%= javascript_include_tag "trix-mod" %>
+<% end %>

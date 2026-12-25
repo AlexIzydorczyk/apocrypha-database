@@ -2,8 +2,8 @@ class ApplicationController < ActionController::Base
 	before_action :authenticate_user!
 	skip_before_action :authenticate_user!, only: %i[ how_to_use about contact research ]
 	helper_method :grouped_people, :return_path
-	# Any request that can change data makes the cached grids rebuild (see GridCache).
-	around_action :mark_data_changed, unless: -> { request.get? || request.head? }
+	# Any request that can change data makes the cached grids rebuild (see GridCache). Signing in doesn't.
+	around_action :mark_data_changed, unless: -> { request.get? || request.head? || devise_controller? }
 
 	def index
 	end

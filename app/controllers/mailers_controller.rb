@@ -1,5 +1,6 @@
 class MailersController < ApplicationController
   skip_before_action :authenticate_user!, only: [:send_feedback]
+  skip_around_action :mark_data_changed # changes nothing the grids show
 
   # Messages sent sooner than this after the form was shown are treated as automated.
   MIN_SECONDS_TO_FILL = 3

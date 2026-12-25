@@ -35,8 +35,23 @@ module ApplicationHelper
 	}.freeze
 
 	def page_libraries(body)
-		body = body.to_s
-		PAGE_LIBRARIES.select { |_, markers| markers.any? { |m| body.include?(m) } }.keys
+		@_page_libraries ||= begin
+			# Grid rows are one very long line (up to 2.5 MB) and never call a library, so skip them.
+			code = body.to_s.each_line.reject { |line| line.bytesize > 100_000 }.join
+			PAGE_LIBRARIES.select { |_, markers| markers.any? { |m| code.include?(m) } }.keys
+		end
+	end
+
+	# Our own copy of AG Grid, which a deploy puts in place (lib/capistrano/tasks/ag_grid.rake), or
+	# the CDN's where it is missing, as on a developer's computer.
+	AG_GRID_SOURCE = if Rails.root.join("vendor/javascript/ag-grid-enterprise.min.js").exist?
+		"ag-grid-enterprise.min"
+	else
+		"https://cdn.jsdelivr.net/npm/ag-grid-enterprise@29.3.5/dist/ag-grid-enterprise.min.js"
+	end
+
+	def ag_grid_source
+		AG_GRID_SOURCE
 	end
 
 	# A JavaScript string literal for a value written into a <script> block. Quotes, backslashes,

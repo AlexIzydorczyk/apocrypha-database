@@ -57,7 +57,8 @@
   <% end %>
 </div>
 
-<!-- Modals -->
+<%# The dialogs behind the two admin buttons %>
+<% if user_signed_in? && current_user.admin? %>
 <div class="modal" id="create-configuration" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
@@ -103,6 +104,7 @@
       </div>
     </div>
 </div>
+<% end %>
 <% @grid_states.each do |state| %>
   <div class="modal" id="keep-filters-<%= state.id %>" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
@@ -123,12 +125,13 @@
   </div>
 <% end %>
 
+<% if user_signed_in? && current_user.admin? %>
 <script type="text/javascript">
   $( document ).ready(function() {
     vue = new Vue({
       el: "#rearrange",
       data: {
-        states: <%= @grid_states.map(&:attributes).to_json.html_safe %>,
+        states: <%= @grid_states.map { |state| state.slice(:id, :state_name, :index) }.to_json.html_safe %>,
       },
       methods: {
         up(index){
@@ -170,4 +173,4 @@
     });
   });
 </script>
-
+<% end %>

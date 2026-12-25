@@ -37,3 +37,6 @@
 
 # Deploy toolchain gems installed by bin/deploy
 /vendor/deploy-bundle
+
+# Put in place by a deploy (lib/capistrano/tasks/ag_grid.rake): commercial, so not for a public repository
+/vendor/javascript/ag-grid-enterprise.min.js
