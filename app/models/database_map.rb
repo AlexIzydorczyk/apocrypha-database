@@ -49,6 +49,7 @@ class DatabaseMap
     "users" => ["User accounts", "user account", :system, "People who can sign in to edit the site.", :users_path, :system],
     "change_logs" => ["Change log", "change", :system, "Every change an editor makes: who changed which record, and when.", :change_logs_path, :system],
     "user_grid_states" => ["Saved grid views", "saved grid view", :system, "Saved column and filter set-ups for the grids (View options and personal grid configurations).", nil, :system],
+    "mcp_requests" => ["Queries from Claude", "query from Claude", :system, "A log of the questions Claude asked the database, and how long each took.", nil, :system],
   }.freeze
 
   # How a link reads in sentences. :part = "each X belongs to one Y / a Y can have many X";

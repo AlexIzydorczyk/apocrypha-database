@@ -9,7 +9,7 @@
 # private must be added there BEFORE running this again.
 set -euo pipefail
 
-PRIVATE_TABLES="users change_logs user_grid_states schema_migrations ar_internal_metadata"
+PRIVATE_TABLES="users change_logs user_grid_states mcp_requests schema_migrations ar_internal_metadata"
 DATABASE="${DATABASE:-apocrypha-database}"
 URL_FILE="${URL_FILE:-$HOME/apocrypha-database/shared/config/mcp_database_url}"
 
