@@ -52,6 +52,8 @@ set :keep_releases, 5
 append :linked_files, "config/master.key"
 # Google service account key used to send email (Gmail API); placed on the server by hand.
 append :linked_files, "config/google-service-account.json"
+# Read-only database login for /mcp; made on the server by bin/setup-mcp-reader.
+append :linked_files, "config/mcp_database_url"
 
 namespace :deploy do
   namespace :check do

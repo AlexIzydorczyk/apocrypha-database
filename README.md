@@ -43,6 +43,41 @@ bin/deploy            # deploy main
 bin/deploy rollback   # go back to the previous release if something broke
 ```
 
+## Asking questions with Claude
+
+`https://apocrypharius.com/mcp` lets Claude query the database (it is an
+[MCP](https://modelcontextprotocol.io) server). It is part of this app, read-only, and needs no
+sign-in: everything it can read is content, never accounts, the change log or saved grid views.
+
+- claude.ai and the Claude apps: in the connector settings choose *Add custom connector*, and paste the address.
+- Claude Code: `claude mcp add --transport http apocrypharius https://apocrypharius.com/mcp`
+
+Where things are:
+
+- `config/mcp_guide.md` is what Claude reads before its first query: how the tables connect, which
+  fields mislead, and SQL for the common joins. **If Claude keeps misreading something, fix it there.**
+  Tables and columns are listed from the live database, so they don't need to be added.
+- `app/controllers/mcp_controller.rb` defines the three tools; `app/models/research_database.rb` runs
+  the queries and sets the limits (time, rows, characters).
+- `bin/setup-mcp-reader` makes the database login the queries run as. Run it again after adding a
+  table that Claude should read. A new table with private data must first go in its `PRIVATE_TABLES`.
+
+To switch it off at once, run this on the server as `deploy`; `ALTER ROLE mcp_reader LOGIN` switches it back on:
+
+```sh
+psql apocrypha-database -c 'ALTER ROLE mcp_reader NOLOGIN'
+```
+
+On a new server, also run the following as root. A query can ask for a value of up to 1 GB; this makes such a
+query fail by itself, instead of using up the server's memory:
+
+```sh
+mkdir -p /etc/systemd/system/postgresql@16-main.service.d
+printf '[Service]\nLimitAS=700M\n' > /etc/systemd/system/postgresql@16-main.service.d/memory.conf
+systemctl daemon-reload && systemctl restart postgresql@16-main
+sudo -u postgres psql -c "ALTER ROLE mcp_reader SET temp_file_limit = '500MB'"
+```
+
 ## Secrets
 
 `config/master.key` is not in git. It decrypts `config/credentials.yml.enc`, which holds

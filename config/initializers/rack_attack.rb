@@ -1,6 +1,13 @@
 # Block suspicious requests for '/etc/password' or wordpress specific paths.
 # After 3 blocked requests in 10 minutes, block all requests from that IP for 5 minutes.
+#
+# Claude looks for sign-in settings under /.well-known/ when it connects to /mcp, and all its users
+# share a few addresses, so those paths don't count and a ban doesn't apply to /mcp.
+mcp_discovery = %r{\A/\.well-known/(oauth-|openid-configuration|mcp)}
+
 Rack::Attack.blocklist('fail2ban pentesters') do |req|
+  next if req.path == "/mcp" || req.path.match?(mcp_discovery)
+
   # `filter` returns truthy value if request fails, or if it's from a previously banned IP
   # so the request is blocked
   Rack::Attack::Fail2Ban.filter("pentesters-#{req.ip}", maxretry: 3, findtime: 10.minutes, bantime: 20.minutes) do
@@ -36,6 +43,12 @@ end
 # sending more than 5 messages an hour.
 Rack::Attack.throttle("contact form per IP", limit: 5, period: 1.hour) do |req|
   req.ip if req.post? && req.path == "/mailers/send_feedback"
+end
+
+# Database queries from Claude (/mcp). Generous, because everyone using claude.ai shares a few addresses;
+# ResearchDatabase limits how much work the queries can do.
+Rack::Attack.throttle("mcp per IP", limit: 300, period: 1.minute) do |req|
+  req.ip if req.path == "/mcp"
 end
 
 # The email address typed into a Devise form (sign in, password reset, confirmation), or nil.
