@@ -48,7 +48,8 @@ bin/deploy rollback   # go back to the previous release if something broke
 - Grid rows are kept until the data changes (`app/models/grid_cache.rb`), and a deploy ends by opening the main
   pages once to fill them.
 - Everything a page needs before it can show anything is served by this app, not by other websites. The big
-  libraries that only some pages use come from a CDN, after the navigation bar (`app/views/layouts/_page_libraries.html.erb`).
+  libraries that only some pages use load after the navigation bar (`app/views/layouts/_page_libraries.html.erb`).
+- AG Grid Enterprise is commercial, so it isn't in this repository: a deploy puts it in place (`lib/capistrano/tasks/ag_grid.rake`).
 - **After using a new icon, run `bin/update-icons`** and commit the result: the icon font holds only the icons in use.
 - `config/nginx/speed.conf` has the web server's settings. A deploy doesn't copy it: on a new server, put it in
   `/etc/nginx/conf.d/`.

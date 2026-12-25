@@ -42,6 +42,18 @@ module ApplicationHelper
 		end
 	end
 
+	# Our own copy of AG Grid, which a deploy puts in place (lib/capistrano/tasks/ag_grid.rake), or
+	# the CDN's where it is missing, as on a developer's computer.
+	AG_GRID_SOURCE = if Rails.root.join("vendor/javascript/ag-grid-enterprise.min.js").exist?
+		"ag-grid-enterprise.min"
+	else
+		"https://cdn.jsdelivr.net/npm/ag-grid-enterprise@29.3.5/dist/ag-grid-enterprise.min.js"
+	end
+
+	def ag_grid_source
+		AG_GRID_SOURCE
+	end
+
 	# A JavaScript string literal for a value written into a <script> block. Quotes, backslashes,
 	# backticks, ${ and </script> in the value stay part of the string instead of ending it.
 	def js_string(value)

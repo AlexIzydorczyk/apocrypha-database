@@ -4,7 +4,7 @@
 <%= csp_meta_tag %>
 <%# Everything a page needs before it can show anything comes from this site: when it came from other
     websites, one slow one kept the whole page blank. The big libraries that only some pages use are
-    still loaded from a CDN, and after the navigation bar (see _page_libraries). %>
+    loaded after the navigation bar (see _page_libraries). %>
 <%= preload_link_tag font_path("inter-latin.woff2"), as: "font", type: "font/woff2" %>
 <%= stylesheet_link_tag "bootstrap.min" %>
 <%= javascript_include_tag "jquery.min" %>
@@ -15,17 +15,14 @@
 
 <%# Styles of the optional libraries: before application.css, which adjusts some of them. %>
 <% libs = page_libraries(content_for(:layout)) %>
-<% if libs.any? %>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<% end %>
 <% if libs.include?(:jquery_ui) %>
 <link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css">
 <% end %>
 <% if libs.include?(:tom_select) %>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.0.0/dist/css/tom-select.bootstrap5.min.css" integrity="sha384-pNAgiaL4EmWnVgy1rauLFP0Nxxo6GvY0S3LSpYaY/aQ/RY9QvJwV72OLUf9uK/2I" crossorigin="anonymous">
+<%= stylesheet_link_tag "tom-select.bootstrap5.min" %>
 <% end %>
 <% if libs.include?(:trix) %>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/trix@1.3.1/dist/trix.css" integrity="sha384-ek+QKK5yNVwgLIexXfR8Ab5m6V2H596WkRHSiiBBNcuQRwwR01VsCRaLcRX+RmGo" crossorigin="anonymous">
+<%= stylesheet_link_tag "trix" %>
 <% end %>
 
 <%= stylesheet_link_tag "application" %>
