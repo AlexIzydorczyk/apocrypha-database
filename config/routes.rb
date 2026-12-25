@@ -14,6 +14,9 @@ Rails.application.routes.draw do
   get 'editor_menu', to: 'application#index'
   get 'database_map', to: 'database_map#show'
 
+  # Read-only database access for Claude (see McpController)
+  match 'mcp', to: 'mcp#handle', via: %i[get post delete]
+
   resources :mailers, only: [] do
     collection do
       post :send_feedback

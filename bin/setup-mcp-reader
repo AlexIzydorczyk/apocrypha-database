@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Creates or refreshes the read-only database login that /mcp uses (see "Asking questions with
+# Claude" in README.md). Run it on the server as deploy, once, and again whenever a new table
+# should be readable:
+#
+#   ssh deploy@159.203.49.186 'bash -s' < bin/setup-mcp-reader
+#
+# Every table is readable except the ones in PRIVATE_TABLES. A new table that holds anything
+# private must be added there BEFORE running this again.
+set -euo pipefail
+
+PRIVATE_TABLES="users change_logs user_grid_states schema_migrations ar_internal_metadata"
+DATABASE="${DATABASE:-apocrypha-database}"
+URL_FILE="${URL_FILE:-$HOME/apocrypha-database/shared/config/mcp_database_url}"
+
+run_sql() { psql -X -q -v ON_ERROR_STOP=1 -d "$DATABASE" "$@"; }
+
+if [ ! -s "$URL_FILE" ]; then
+  password="$(openssl rand -hex 24)"
+  run_sql <<SQL
+SELECT 'CREATE ROLE mcp_reader' WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mcp_reader') \gexec
+ALTER ROLE mcp_reader LOGIN PASSWORD '$password';
+SQL
+  (umask 077; printf 'postgresql://mcp_reader:%s@127.0.0.1/%s\n' "$password" "$DATABASE" > "$URL_FILE")
+fi
+
+run_sql -v private="$PRIVATE_TABLES" <<'SQL'
+SET client_min_messages = warning;
+ALTER ROLE mcp_reader CONNECTION LIMIT 2;
+ALTER ROLE mcp_reader SET default_transaction_read_only = on;
+ALTER ROLE mcp_reader SET statement_timeout = '10s';
+ALTER ROLE mcp_reader SET idle_in_transaction_session_timeout = '15s';
+ALTER ROLE mcp_reader SET max_parallel_workers_per_gather = 0;
+ALTER ROLE mcp_reader SET cursor_tuple_fraction = 1; -- plan for reading whole results
+ALTER ROLE mcp_reader SET search_path = public;
+
+BEGIN;
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM mcp_reader;
+SELECT format('GRANT SELECT ON public.%I TO mcp_reader', tablename) FROM pg_tables
+WHERE schemaname = 'public' AND tablename <> ALL (string_to_array(:'private', ' ')) \gexec
+COMMIT;
+
+\echo Tables mcp_reader can read:
+\pset format unaligned
+\pset tuples_only on
+SELECT string_agg(relname, ' ' ORDER BY relname) FROM pg_class
+WHERE relnamespace = 'public'::regnamespace AND relkind = 'r' AND has_table_privilege('mcp_reader', oid, 'SELECT');
+SQL

@@ -19,6 +19,7 @@ gem "lograge"
 gem "colorize"
 gem "sassc-rails"
 gem 'rack-attack'
+gem "mcp", "~> 1.14.0" # Model Context Protocol server at /mcp (McpController)
 
 gem 'capistrano', '~> 3.11'
 gem 'capistrano-rails', '~> 1.4'
